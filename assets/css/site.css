@@ -235,7 +235,7 @@ html.anim [data-clip] { clip-path: inset(12% 6% 12% 6% round var(--radius)); }
 .seg button { height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; color: var(--muted); transition: background 0.25s, color 0.25s; white-space: nowrap; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: #031013; font-weight: 700; }
 .live-frame { position: relative; overflow: hidden; background: #050607; margin-inline: auto; }
-.live-frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #000; }
+.live-frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #000; max-width: none; }
 .live-frame .live-cover { position: absolute; inset: 0; display: grid; place-items: center; background: center / cover no-repeat; transition: opacity 0.6s; }
 .live-frame .live-cover::after { content: ""; position: absolute; inset: 0; background: rgba(4, 6, 7, 0.45); }
 .live-frame .live-cover span { position: relative; z-index: 1; font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; color: var(--text); padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(7, 9, 11, 0.6); backdrop-filter: blur(8px); }
