@@ -1,0 +1,161 @@
+/* MCN 2판 — 겹치는 원 (설계 pages-motion-design.md 3절, 지시서 007).
+   하나의 생각: 마우스가 원의 중심이다. 원이 퍼지고(넓어지는 영향력), 겹치고(연결), 커진다(성장).
+   화면 6개: 첫 화면 → 소개 → 하는 일(휠 네 번) → 사진 → 과정 → 문의 + 바닥글.
+   문구·순서·배치·색·글꼴·사진은 정지 시안(../2026-11-10-pages/mcn.html) 그대로다. 과정의 단계 표시만 겹 원으로 바꿨다(설계 3-10).
+   크기는 큰 창 배율 --k(공통 틀)를 쓴다. 값은 README.md */
+
+/* ── 퍼지는 원 층(3-1): 화면에 고정된 그림판. 어두운 화면에서는 밝은 부분만 더하고, 흰 화면에서는 옅은 회색으로 그린다 ── */
+.ripple { display: none; }
+html.fx .ripple { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; mix-blend-mode: screen; }
+html.fx .ripple.ink { mix-blend-mode: normal; }
+
+/* ── 화면 1 첫 화면(3-2): 시험판(../2026-11-11-mcn-hero)의 배경 영상과 원. 배경은 마우스에 반응하지 않는다 ── */
+.hero-bg { background: #0a0a0a; }
+/* 글이 읽히게 배경을 조금 더 누른다(시험판과 같다: 위 그늘, 아래 그늘, 전체 27%) */
+.hero-bg::after { background: linear-gradient(to bottom, rgba(10, 10, 10, 0.55) 0, rgba(10, 10, 10, 0) 190px), linear-gradient(to top, #0a0a0a 0, rgba(10, 10, 10, 0) 30%), rgba(10, 10, 10, 0.27); }
+.hero > .eyebrow, .hero h1 { text-shadow: 0 2px 24px rgba(10, 10, 10, 0.75), 0 0 2px rgba(10, 10, 10, 0.5); }
+html.fx .hero-gl.ready { display: block; position: absolute; inset: 0; width: 100%; height: 100%; animation: glIn 0.5s ease-out both; }
+@keyframes glIn { from { opacity: 0; } }
+html.fx .hero-bg img { animation: none; }
+html.deck .hero h1 { font-size: max(32px, min(4.6vw, 8.4vh, calc(66px * var(--k, 1)))); }
+html.deck .hero .eyebrow { font-size: max(16px, min(1.4vw, 2.3vh, calc(20px * var(--k, 1)))); }
+html.deck .hero .btn { min-height: calc(56px * var(--k, 1)); padding: 0 calc(32px * var(--k, 1)); font-size: calc(17px * var(--k, 1)); }
+/* 들어올 때: 영문 세 낱말이 원이 태어날 때마다 하나씩 켜지고(22% → 100%), 제목이 한 줄씩 올라오고, 버튼이 떠오른다 */
+html.fx .hero .ew { opacity: 0.22; transition: opacity 0.7s ease; }
+html.fx .hero .ew.on { opacity: 1; }
+html.deck .hero h1 .hl { display: block; overflow: hidden; padding-bottom: 0.08em; }
+html.deck .hero h1 .hl > span { display: block; transform: translateY(108%); transition: transform 1s var(--ease); }
+html.deck .hero h1.in .hl > span { transform: none; }
+html.deck .hero h1.in .hl + br + .hl > span, html.deck .hero h1.in .hl + .hl > span { transition-delay: 0.14s; }
+html.deck .hero h1 br { display: none; }
+html.fx:not(.deck) .hero h1 { opacity: 0; transform: translateY(20px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+html.fx:not(.deck) .hero h1.in { opacity: 1; transform: none; }
+html.fx .hero-actions { opacity: 0; transform: translateY(22px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+html.fx .hero-actions.in { opacity: 1; transform: none; }
+/* 첫 화면 글은 재생이 시작될 때(.go)부터만 움직인다. 처음 들어올 때 움직임 표시가 늦게 붙으면, 보이던 제목이 아래로 내려가고 영문이 흐려진 뒤 다시 올라왔다(대표 11-12 "MCN 최초로 누르면 글자가 내려갔다가 다시 올라옴") */
+html.fx .hero:not(.go) .ew, html.fx .hero:not(.go) h1, html.fx .hero:not(.go) h1 .hl > span, html.fx .hero:not(.go) .hero-actions { transition: none !important; }
+
+/* ── 화면 2 소개(3-3): 원 하나가 문장 위를 지나가며 닿는 낱말부터 밝아진다. 마우스 둘레 둥근 창 안의 낱말만 또렷하다 ── */
+html.deck .intro { height: 100%; align-content: center; padding: calc(var(--header-h) + clamp(18px, 4vh, 48px)) var(--gutter) clamp(28px, 7vh, 96px); }
+html.deck .intro h2 { font-size: max(26px, min(3.2vw, 6vh, calc(46px * var(--k, 1)))); }
+html.deck .intro-text p { font-size: max(16px, min(1.25vw, 2.5vh, calc(18px * var(--k, 1)))); }
+.intro h2.armed .wd { opacity: 0.22; transition: opacity 0.5s var(--ease); }
+.intro h2.armed .wd.on { opacity: 1; }
+/* 창 밖 낱말: 설계 시작 값 70%는 줄이지 않은 화면에서 차이가 약해 50%로 */
+.intro h2.armed.dim .wd.on { opacity: 0.5; transition-duration: 0.3s; }
+.intro h2.armed.dim .wd.on.lit { opacity: 1; }
+.lens { position: absolute; left: 0; top: 0; z-index: 2; border: 1px solid rgba(255, 255, 255, 0.62); background: radial-gradient(circle, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.05)); border-radius: 50%; pointer-events: none; opacity: 0; will-change: transform, opacity; }
+
+/* ── 화면 3 하는 일(3-4): 원 네 개, 고른 것 하나의 글. 원 그림은 스크립트가 armed를 붙였을 때만 쓴다(움직임 줄이기는 정지 시안 그대로) ── */
+.rings.armed .ring { position: relative; border-color: transparent; background: transparent; color: var(--paper); cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.rings.armed .ring .rl { position: absolute; left: -1px; top: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; pointer-events: none; transform: rotate(-90deg); }
+/* 선 굵기는 스크립트가 원 크기에 맞춰 1px로 둔다(non-scaling-stroke를 쓰면 pathLength가 깨져 원이 70%만 그려졌다) */
+.rings.armed .ring .rl circle { fill: none; stroke: #fff; stroke-width: 0.4; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1) var(--dd, 0s), stroke-opacity 0.55s; }
+.rings.armed .ring.drawn .rl circle { stroke-dashoffset: 0; }
+.rings.armed .ring .rn { position: relative; transition: opacity 0.55s; }
+.rings.armed .ring .rf { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; border-radius: 50%; background: var(--paper); color: var(--ink); white-space: pre-line; clip-path: circle(0px at 50% 50%); pointer-events: none; }
+.rings.armed .ring .rf::after { content: attr(data-n); }
+.rings.armed .ring.full .rf { clip-path: circle(72% at 50% 50%); }
+.rings.armed .ring:focus-visible .rl circle { stroke-dasharray: 0.012 0.012; }
+.rings.snap .ring, .rings.snap .ring *, .what.snap .row, .what.snap .row * { transition: none !important; }
+
+html.deck .what { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: calc(var(--header-h) + clamp(10px, 2.6vh, 36px)) var(--gutter) clamp(16px, 4vh, 52px); --D: min(22vw, 34vh); }
+html.deck .what .rows { display: contents; }
+html.deck .what .rows .section-title { grid-row: 1; font-size: max(30px, min(4.2vw, 7.5vh, calc(60px * var(--k, 1)))); }
+html.deck .what .rings { grid-row: 2; position: relative; display: flex; align-items: center; justify-content: center; padding: 0; }
+html.deck .what .ring { flex: none; width: var(--D); height: var(--D); margin: 0 calc(var(--D) * -0.04); padding: calc(var(--D) * 0.06); font-size: calc(var(--D) * 0.085); transition: transform 0.55s var(--ease); animation: breathe 6s ease-in-out infinite; }
+html.deck .what .rings.picked .ring { transform: scale(0.95); }
+html.deck .what .rings.picked .ring.sel { transform: scale(1.14); z-index: 1; }
+html.deck .what .rings.picked .ring:not(.sel) .rl circle { stroke-opacity: 0.45; }
+html.deck .what .rings.picked .ring:not(.sel) .rn { opacity: 0.55; }
+html.deck .what .ring .rf { padding: calc(var(--D) * 0.06); }
+@keyframes breathe { 50% { scale: 1.02; } }
+html.deck .what .row-list { grid-row: 3; display: grid; margin-top: 0; }
+html.deck .what .row { grid-area: 1 / 1; padding: clamp(14px, 2.8vh, 34px) 0 0; visibility: hidden; }
+html.deck .what .row.sel, html.deck .what .row.out { visibility: visible; }
+html.deck .what .row-label { font-size: max(15px, min(1.3vw, 2.6vh, calc(19px * var(--k, 1)))); }
+html.deck .what .row h3 { font-size: max(19px, min(2vw, 3.6vh, calc(30px * var(--k, 1)))); }
+html.deck .what .row-body p { font-size: max(14px, min(1.2vw, 2.3vh, calc(17px * var(--k, 1)))); line-height: 1.7; }
+html.deck .what .keywords { margin-top: clamp(10px, 1.8vh, 18px); }
+/* 오른쪽 아래 상담 버튼(오른쪽 28px + 60px)에 키워드가 가리지 않게 설명 칸 오른쪽을 비운다 — 낮은 화면(1100×620)에서 키워드 둘째 줄이 버튼 높이까지 내려온다 */
+html.deck .what .row-body { padding-right: max(0px, calc(100px - var(--gutter))); }
+html.deck .what .keywords li { font-size: max(12px, min(1vw, 1.9vh, calc(14px * var(--k, 1)))); }
+html.deck .what .row h3 .hw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+html.deck .what .row h3 .hw > span { display: inline-block; }
+/* 휴대폰·작은 창: 네 줄은 다 보인다. 줄마다 화면에 들어오면 위쪽 선이 그어지고 글이 떠오른다(3-8) */
+html.fx:not(.deck) .what .row { position: relative; border-top-color: transparent; }
+html.fx:not(.deck) .what .row::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--thread); transform: scaleX(0); transform-origin: left; transition: transform 0.9s var(--ease); }
+html.fx:not(.deck) .what .row > * { opacity: 0; transform: translateY(18px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+html.fx:not(.deck) .what .row.on::before { transform: none; }
+html.fx:not(.deck) .what .row.on > * { opacity: 1; transform: none; }
+html.fx:not(.deck) .what .row.on > :nth-child(2) { transition-delay: 0.1s; }
+html.fx:not(.deck) .what .row.on > :nth-child(3) { transition-delay: 0.2s; }
+
+/* ── 화면 4 네 가지(대표 11-14, 사진 화면을 바꿈): 하는 일의 원 네 개가 퍼져 한 줄로 서고, 원마다 아래에 한 줄 소개와 키워드.
+   한 화면씩 넘기는 PC에서만 쓴다. 휴대폰·작은 창은 하는 일 네 줄이 이미 다 보여 숨긴다(높이 0, 순서 계산이 흐트러지지 않게 자리만 남김) ── */
+.four { height: 0; padding: 0; overflow: hidden; visibility: hidden; }
+html.deck .four { visibility: visible; overflow: visible; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; padding: calc(var(--header-h) + clamp(10px, 2.6vh, 36px)) var(--gutter) clamp(16px, 4vh, 52px); --D: min(12.5vw, 23vh); }
+html.deck .four .section-title { font-size: max(30px, min(4.2vw, 7.5vh, calc(60px * var(--k, 1)))); }
+html.deck .four .fg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 44px); align-content: center; padding-bottom: clamp(0px, 3vh, 40px); }
+html.deck .four .fc { display: flex; flex-direction: column; align-items: center; text-align: center; transition: opacity 0.45s; }
+html.deck .four .fr { position: relative; flex: none; width: var(--D); height: var(--D); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--D) * 0.04); border: 1px solid var(--paper); border-radius: 50%; color: var(--paper); font-family: var(--display); font-size: calc(var(--D) * 0.095); letter-spacing: 0.04em; line-height: 1.15; transition: background-color 0.45s var(--ease), color 0.45s var(--ease); will-change: transform; }
+html.deck .four .fr i { font-style: normal; font-size: 0.78em; color: var(--mist); transition: color 0.45s var(--ease); }
+html.deck .four .ft { margin-top: clamp(14px, 2.6vh, 30px); }
+html.deck .four .ft h3 { font-family: var(--serif-ko); font-weight: 500; font-size: max(16px, min(1.4vw, 2.6vh, calc(20px * var(--k, 1)))); line-height: 1.5; color: var(--paper); }
+html.deck .four .ft .keywords { justify-content: center; gap: 6px; margin-top: clamp(10px, 1.8vh, 18px); }
+html.deck .four .ft .keywords li { padding: 2px 11px; font-size: max(12px, min(0.95vw, 1.8vh, calc(14px * var(--k, 1)))); }
+/* 마우스를 올린 칸: 원이 흰색으로 차고(하는 일 화면의 고른 원과 같은 모습), 나머지 칸은 조금 물러난다 */
+html.deck .four .fg:hover .fc:not(:hover) { opacity: 0.5; }
+html.deck .four .fc:hover .fr { background: var(--paper); color: var(--ink); }
+html.deck .four .fc:hover .fr i { color: var(--ink); }
+/* 들어올 때: 원이 차례로 떠오르고(다른 화면에서 바로 올 때), 그 뒤 글. 하는 일에서 넘어올 때는 원이 날아와 자리 잡으므로(fly) 원은 바로 보인다 */
+html.deck .four .fr { opacity: 0; transform: scale(0.86); transition: opacity 0.8s var(--ease) calc(var(--c) * 0.08s), transform 0.9s var(--ease) calc(var(--c) * 0.08s), background-color 0.45s var(--ease), color 0.45s var(--ease); }
+html.deck .four.in .fr, html.deck .four.fly .fr { opacity: 1; transform: none; }
+html.deck .four.fly .fr { transition: background-color 0.45s var(--ease), color 0.45s var(--ease); }
+html.deck .four .ft > * { opacity: 0; transform: translateY(14px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+html.deck .four.in .ft > * { opacity: 1; transform: none; transition-delay: calc(0.18s + var(--c) * 0.09s); }
+html.deck .four.in .ft > :nth-child(2) { transition-delay: calc(0.28s + var(--c) * 0.09s); }
+
+/* ── 화면 5 과정(3-6): 단계 표시는 가운데 점과 겹 원(1, 2, 3, 4겹). 들어올 때 단계마다 원이 안쪽부터 그려진다 ── */
+.orbit { display: block; width: 120px; height: 120px; overflow: visible; }
+.orbit circle { fill: none; stroke: #fff; stroke-width: 1; }
+.orbit .dot { fill: #fff; stroke: none; }
+.steps::before { top: 60px; }
+html.fx .orbit .o { stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--o) * 0.08s), stroke-opacity 0.3s; }
+html.fx .orbit .dot { opacity: 0; transition: opacity 0.4s; }
+html.fx .step.on .orbit .o { stroke-dashoffset: 0; }
+html.fx .step.on .orbit .dot { opacity: 1; }
+html.fx .step .step-text > * { opacity: 0; transform: translateY(18px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+html.fx .step.on .step-text > * { opacity: 1; transform: none; transition-delay: 0.2s; }
+html.fx .step.on .step-text > :nth-child(2) { transition-delay: 0.28s; }
+html.fx .step.on .step-text > :nth-child(3) { transition-delay: 0.36s; }
+html.fx .steps.snap .step *, html.fx .process.snap .steps::before { transition: none !important; }
+.step { transition: opacity 0.4s; }
+.steps.focus .step:not(.hot) { opacity: 0.38; }
+/* 휴대폰은 읽으며 내리므로 가운데 단계 말고 나머지는 덜 흐리게 */
+@media (hover: none) { .steps.focus .step:not(.hot) { opacity: 0.6; } }
+/* 007 검토(설계 3-6 고침): PC에서는 겹 원을 1.7배(반지름 24·44·64·84px × 배율)로 키우고, 표시·가로 선·글 묶음을 제목 아래 남은 높이의 세로 가운데에 둔다.
+   휴대폰·작은 창(스크롤)은 정지 시안과 같은 크기(72px·120px 상자, 반지름 14~50)를 그대로 쓴다. 반지름은 자바스크립트가 방식에 따라 넣는다 */
+html.deck .process { --ob: min(calc(200px * var(--k, 1)), 32vh); display: grid; grid-template-rows: auto minmax(0, 1fr); padding: calc(var(--header-h) + clamp(16px, 4vh, 48px)) var(--gutter) clamp(28px, 7vh, 88px); }
+html.deck .process .section-title { font-size: max(30px, min(4.2vw, 7.5vh, calc(60px * var(--k, 1)))); }
+html.deck .steps { margin-top: 0; align-self: center; }
+html.deck .orbit { width: var(--ob); height: var(--ob); }
+html.deck .steps::before { top: calc(var(--ob) / 2); transform: scaleX(0); transform-origin: left; transition: transform 1.44s cubic-bezier(0.65, 0, 0.35, 1) 0.48s; }
+html.deck .process.in .steps::before { transform: none; }
+html.deck .step-name { margin-top: calc(var(--ob) * 0.04); font-size: max(15px, min(1.25vw, 2.4vh, calc(18px * var(--k, 1)))); }
+html.deck .step h3 { font-size: max(18px, min(1.5vw, 2.9vh, calc(21px * var(--k, 1)))); }
+html.deck .step-text p:last-child { font-size: max(14px, min(1.12vw, 2.2vh, calc(16px * var(--k, 1)))); }
+.step .orbit { cursor: default; }
+
+/* ── 화면 6 문의(3-7): GROW의 원이 커져 흰 화면이 된다. 큰 글자·버튼도 배율만큼 ── */
+.trail { position: absolute; left: 0; top: 0; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 50%; pointer-events: none; opacity: 0; }
+/* 휴대폰 스크롤 반응(12-3): 둥근 창과 회색 원은 제 구역 안에서만 보인다(쪽 밖으로 나가 가로로 넘치지 않게) */
+html.fx:not(.deck) .intro, html.fx:not(.deck) .scene-end { position: relative; overflow: hidden; overflow: clip; }
+html.deck .cta .display { font-size: min(10.5vw, 30vh, calc(151.2px * var(--k, 1))); }
+html.deck .cta-row p { font-size: max(20px, min(2vw, 4vh, calc(28.8px * var(--k, 1)))); }
+html.deck .cta .btn { min-height: calc(64px * var(--k, 1)); padding: 0 calc(40px * var(--k, 1)); font-size: calc(18px * var(--k, 1)); }
+
+@media (max-width: 900px) {
+  .orbit { width: 72px; height: 72px; margin-top: 0; }
+  .orbit circle { stroke-width: 1.7; }
+}

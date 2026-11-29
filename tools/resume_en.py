@@ -131,7 +131,7 @@ RESUME_EN = {
                        ("PDF2Obsidian", "Open-source tool that turns PDFs and lecture transcripts into Obsidian notes (2026.06, MIT). "
                         "Code and automated tests are public.", "work/pdf2obsidian.html"),
                        ("AI content planning", "A one-source multi-use system that adapts one piece of content to blog, YouTube, Naver and social formats; SEO; thumbnails and ad creatives with AI image tools (2026.09 –)", None),
-                       ("Websites", "Planned, built and run the ONICSOFT website; 22 industry samples; an 8-page animated draft for the ASTRA entertainment company (2026.08 –)", "work/onicsoft-homepage.html"),
+                       ("Websites", "Planned, built and run the ONICSOFT website; 22 industry samples; the 8-page ASTRA entertainment company website with a client-editable admin, now live (2026.08 –)", "work/onicsoft-homepage.html"),
                        ("Motion graphics", "271 effects made with code and Blender through AI coding tools; AutoLed promo videos and broadcast alerts (2026.09 –)", "work/motion.html")],
     "education": None,
     "tools": ["ChatGPT · Claude Code · Codex", "Python (basic)", "Photoshop", "After Effects", "Excel"],

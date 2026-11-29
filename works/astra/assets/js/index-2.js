@@ -1,0 +1,3 @@
+(function () { try { var o = JSON.parse(sessionStorage.getItem('astra-from-about') || 'null'); sessionStorage.removeItem('astra-from-about');
+  if (o && Date.now() - o.t < 5000) { var r = document.documentElement; r.classList.add('from-about'); if (o.dark) r.classList.add('from-about-dark'); window.__fromAbout = o.s || null;
+    setTimeout(function () { r.classList.remove('from-about', 'from-about-dark'); }, 1300); } } catch (e) {} })();

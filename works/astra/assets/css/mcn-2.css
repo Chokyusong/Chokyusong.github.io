@@ -1,0 +1,3 @@
+html.pre:not(.fx) .hero > .eyebrow, html.pre:not(.fx) .hero h1, html.pre:not(.fx) .hero-actions, html.pre:not(.fonts) .hero > .eyebrow, html.pre:not(.fonts) .hero h1, html.pre:not(.fonts) .hero-actions { visibility: hidden; }
+/* 움직이는 배경이 뜰 때까지 멈춘 사진을 감춘다: 멈춘 사진은 자르는 자리가 달라, 바뀌는 순간 배경이 한 번 내려가 보였다(대표 11-12). 3초 안에 안 뜨면 사진을 보인다 */
+html.pre:not(.bgok) .hero-bg img { opacity: 0; }

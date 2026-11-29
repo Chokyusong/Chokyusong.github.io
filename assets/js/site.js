@@ -337,17 +337,51 @@
     var current = box.getAttribute("data-live");
     var fit = function () {
       var phone = size.w < 600;
-      frame.style.width = phone ? "min(100%, 360px)" : "100%";
+      // 손가락 기기에서는 미리보기라 작게 둔다(화면을 다 덮으면 포트폴리오를 내려가기 어렵다)
+      frame.style.width = phone ? (window.matchMedia("(hover: none), (pointer: coarse)").matches ? "min(100%, 250px)" : "min(100%, 360px)") : "100%";
       var bw = frame.clientWidth, s = bw / size.w;
       ifr.style.width = size.w + "px"; ifr.style.height = size.h + "px";
       ifr.style.transform = "scale(" + s + ")";
       frame.style.height = Math.round(size.h * s) + "px";
     };
+    var base = box.getAttribute("data-base") || "";
+    var shown = function () { return box.getAttribute("data-host") + (base && current.indexOf(base) === 0 ? current.slice(base.length) : current.split("/").pop()); };
     var load = function () {
       if (ifr.getAttribute("src") !== current) ifr.setAttribute("src", current);
       frame.classList.add("is-loaded");
-      if (url) url.textContent = box.getAttribute("data-host") + current.split("/").pop();
+      if (url) url.textContent = shown();
     };
+    // 손가락 기기: 창 안 조작 대신 전체 화면으로 연다. 닫기·뒤로 가기로 원래 자리로 돌아온다.
+    var touch = window.matchMedia("(hover: none), (pointer: coarse)");
+    var full = null, keepY = 0;
+    var closeFull = function (fromPop) {
+      if (!full) return;
+      full.remove(); full = null;
+      document.documentElement.classList.remove("live-full-open");
+      window.scrollTo(0, keepY);
+      if (!fromPop && history.state && history.state.liveFull) history.back();
+    };
+    var openFull = function () {
+      if (full) return;
+      keepY = window.scrollY;
+      full = document.createElement("div");
+      full.className = "live-full";
+      full.setAttribute("role", "dialog"); full.setAttribute("aria-modal", "true");
+      full.setAttribute("aria-label", box.getAttribute("data-title") || "사이트 전체 화면");
+      full.innerHTML = '<div class="live-full-bar"><span></span><button type="button">닫기</button></div><iframe></iframe>';
+      $("span", full).textContent = shown();
+      var f = $("iframe", full);
+      f.title = box.getAttribute("data-title") || "사이트";
+      f.src = current;
+      f.addEventListener("load", function () { try { $("span", full).textContent = box.getAttribute("data-host") + f.contentWindow.location.pathname.split("/works/astra/").pop(); } catch (err) {} });
+      $("button", full).addEventListener("click", function () { closeFull(false); });
+      document.body.appendChild(full);
+      document.documentElement.classList.add("live-full-open");
+      history.pushState({ liveFull: true }, "");
+      $("button", full).focus();
+    };
+    window.addEventListener("popstate", function () { closeFull(true); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeFull(false); });
     fit();
     window.addEventListener("resize", fit);
     if (window.matchMedia("(max-width: 599px)").matches) { size = { w: 390, h: 844 }; fit(); $$("[data-device]", box).forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-device") === "mobile")); }); }
@@ -371,7 +405,10 @@
     if (cover) cover.addEventListener("click", load);
     var shield = $(".live-shield", box);
     if (shield) {
-      shield.addEventListener("click", function () { load(); frame.classList.add("is-active"); });
+      shield.addEventListener("click", function () {
+        if (touch.matches) { openFull(); return; }
+        load(); frame.classList.add("is-active");
+      });
       frame.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") frame.classList.remove("is-active"); });
     }
   });

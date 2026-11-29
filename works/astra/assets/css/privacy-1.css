@@ -1,0 +1,18 @@
+/* 개인정보처리방침(2026-11-15 초안). 와이어프레임 바닥글의 "개인정보처리방침" 링크가 가는 쪽이다. 움직임 없이 글만 둔다.
+   내용은 지금 사이트가 실제로 하는 일(양식 항목 worker/forms.config.mjs, 3년 보관(대표 11-16), 방문 통계는 쿠키 없이 그날만 쓰는 해시)로 썼다.
+   [ ] 표시는 손님 정보·법률 확인 뒤 채울 칸이다. 공개 전에 모두 채우고 법률 확인을 받는다. */
+.doc { max-width: 820px; margin: 0 auto; padding: calc(var(--header-h) + 56px) var(--gutter) 96px; color: var(--mist); font-size: 16px; line-height: 1.85; }
+.doc .kick { font-family: var(--display, 'Bodoni Moda', serif); letter-spacing: 0.18em; font-size: 13px; color: var(--stone); text-transform: uppercase; }
+.doc h1 { margin: 10px 0 18px; font-size: clamp(30px, 4vw, 48px); line-height: 1.25; color: var(--paper); font-weight: 600; }
+.doc .lead { margin: 0 0 40px; color: var(--mist); }
+.doc h2 { margin: 48px 0 12px; font-size: 20px; color: var(--paper); font-weight: 600; }
+.doc p, .doc ul, .doc ol { margin: 0 0 14px; }
+.doc ul, .doc ol { padding-left: 1.3em; list-style: disc; }
+.doc li { margin: 4px 0; }
+.doc table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 15px; }
+.doc th, .doc td { padding: 10px 12px; border-top: 1px solid rgba(255, 255, 255, 0.14); text-align: left; vertical-align: top; }
+.doc th { width: 30%; color: var(--paper); font-weight: 500; }
+.doc .blank { padding: 0 6px; border: 1px dashed var(--stone); color: var(--stone); white-space: nowrap; }
+.doc .draft { margin: 0 0 32px; padding: 12px 16px; border: 1px dashed var(--stone); font-size: 14px; color: var(--stone); }
+.doc .date { margin-top: 48px; color: var(--stone); font-size: 14px; }
+@media (max-width: 640px) { .doc { font-size: 15px; padding-top: calc(var(--header-h) + 32px); } .doc th { width: 36%; } .doc .blank { white-space: normal; } }

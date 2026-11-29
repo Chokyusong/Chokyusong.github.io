@@ -1,0 +1,592 @@
+:root {
+  --ink: #0a0a0a;
+  --tile: #161616;
+  --paper: #ffffff;
+  --mist: #cfcfcf;
+  --stone: #8a8a8a;
+  --thread: rgba(255, 255, 255, 0.18);
+  --gutter: clamp(20px, 5vw, 88px);
+  --section: clamp(96px, 12vw, 200px);
+  --display: 'Bodoni Moda', 'Noto Serif KR', serif;
+  --serif-ko: 'Noto Serif KR', 'Bodoni Moda', serif;
+  --sans: 'Pretendard Variable', Pretendard, system-ui, 'Malgun Gothic', sans-serif;
+  --header-h: 72px;
+  --band-h: 96px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ink); scroll-behavior: smooth; }
+body { margin: 0; background: var(--ink); color: var(--mist); font-family: var(--sans); font-size: 17px; line-height: 1.8; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, ul, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+a { color: inherit; }
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
+/* 광학 크기를 20으로 고정한다(대표 2026-11-11). 자동(큰 글자용)은 가는 획이 사라져 안 읽히고, 11은 획 대비가 약해 힘이 없었다 */
+.display { font-family: var(--display); font-weight: 500; font-variation-settings: 'opsz' 20; letter-spacing: -0.02em; line-height: 0.95; color: var(--paper); }
+.section-title { font-size: clamp(40px, 6.4vw, 104px); }
+
+/* 버튼: 알약 모양 두 가지 */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 32px; border: 1px solid var(--paper); border-radius: 999px; font-size: 17px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background 0.25s, color 0.25s, border-color 0.25s; will-change: transform; }
+.btn-solid { background: var(--paper); color: var(--ink); }
+.btn-solid:hover { background: transparent; color: var(--paper); }
+.btn-line { background: transparent; color: var(--paper); }
+.btn-line:hover { background: var(--paper); color: var(--ink); }
+
+/* 머리말 */
+.site-header { position: sticky; top: 0; z-index: 30; height: var(--header-h); padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 24px; background: rgba(10, 10, 10, 0.42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.wordmark { font-family: Cinzel, 'Bodoni Moda', serif; font-size: 21px; font-weight: 700; letter-spacing: 0.32em; margin-right: -0.32em; color: var(--paper); text-decoration: none; }
+.footer-logo { display: block; width: auto; height: 76px; margin-bottom: 16px; object-fit: contain; }
+html.deck .footer-logo { height: 54px; margin-bottom: 0; }
+/* 바닥글 로고도 머리말과 같은 글자 로고(✦ASTRA, 대표 2026-11-13: 둥근 A 표시를 모두 뺌). 가로로 긴 그림이라 높이로 크기를 정한다 */
+.footer-logo.footer-wordmark { height: 24px; margin-bottom: 18px; }
+html.deck .footer-logo.footer-wordmark { height: 22px; margin-bottom: 0; }
+.site-header .wordmark { display: inline-flex; align-items: center; gap: 12px; }
+.wordmark-logo { flex: none; width: auto; height: 40px; object-fit: contain; }
+/* 머리말 로고: 큰 별 + ASTRA 글자 그림 하나(대표 2026-11-12, 둥근 A 표시는 뺐다). 글자 간격 여백이 그림에 걸리지 않게. 정지 시안(글자 ASTRA)은 그대로 */
+.site-header .wordmark:has(.wordmark-type) { letter-spacing: 0; margin-right: 0; }
+.wordmark-type { display: block; width: auto; height: 23px; }
+.nav { display: flex; align-items: center; gap: clamp(14px, 1.9vw, 30px); font-size: 15px; }
+.nav a { padding: 10px 0; color: #bdbdbd; text-decoration: none; transition: color 0.2s; }
+.nav a:hover { color: var(--paper); }
+.nav a[aria-current="page"] { color: var(--paper); font-weight: 600; box-shadow: 0 1px 0 var(--paper); }
+.nav .btn { min-height: 44px; padding: 0 22px; font-size: 15px; color: var(--ink); }
+.nav .btn:hover { color: var(--paper); }
+/* 휴대폰 머리말: 로고 · 빠른 지원하기 · 삼선(☰). 삼선을 누르면 화면 전체를 덮는 메뉴가 열린다(대표 2026-11-11, SEDA 참고, 색은 흰 알약) */
+.quick-apply, .menu-button { display: none; }
+.quick-apply { position: relative; align-items: center; min-height: 36px; margin-left: auto; padding: 0 16px; border: 1px solid var(--paper); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.quick-apply::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+.menu-button { align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: transparent; color: var(--paper); cursor: pointer; }
+.menu-panel { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: calc(var(--header-h) + 4px) var(--gutter) calc(16px + env(safe-area-inset-bottom)); background: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+.menu-panel[hidden] { display: none; }
+/* 휴대폰 메뉴(대표 11-14 "퀄리티 있게", 추천 1·2·4): 잡지 목차처럼 왼쪽 정렬, 번호 + 큰 영문(첫 화면과 같은 Bodoni) + 작은 한글,
+   지금 쪽은 금색과 ✦. 아래에 지원하기·상담 채널. 열릴 때 판이 위에서 내려오고 항목이 한 줄씩 떠오른다 */
+.menu-top { position: absolute; top: 0; left: var(--gutter); height: var(--header-h); display: flex; align-items: center; }
+.menu-top img { display: block; height: 19px; width: auto; }
+.menu-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.menu-panel .menu-list a { display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; align-content: center; column-gap: 6px; flex: 1 1 0; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); color: var(--paper); text-decoration: none; overflow: hidden; }
+.menu-item-in { display: contents; }
+.menu-no { font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: var(--stone); font-variant-numeric: tabular-nums; }
+.menu-en { font-family: var(--display); font-size: min(8.4vw, 4.2vh, 36px); font-size: min(8.4vw, 4.2dvh, 36px); font-weight: 500; font-variation-settings: 'opsz' 20; letter-spacing: -0.01em; line-height: 1.05; }
+.menu-ko { grid-column: 2; font-size: 12px; line-height: 1.35; color: var(--stone); letter-spacing: 0.02em; }
+.menu-star { grid-column: 3; grid-row: 1; align-self: center; font-size: 15px; color: #c9a86a; opacity: 0; }
+.menu-panel .menu-list a[aria-current="page"] .menu-en, .menu-panel .menu-list a[aria-current="page"] .menu-no { color: #c9a86a; }
+.menu-panel .menu-list a[aria-current="page"] .menu-star { opacity: 1; }
+.menu-panel .menu-list a:active .menu-en { color: #c9a86a; }
+.menu-foot { flex: none; margin-top: 16px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px 10px; }
+.menu-apply { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
+.menu-sns { display: flex; gap: 8px; }
+.menu-sns a { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 50%; color: var(--paper); }
+.menu-close { position: absolute; top: calc((var(--header-h) - 44px) / 2); right: var(--gutter); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: var(--paper); cursor: pointer; }
+html.menu-open, html.menu-open body { overflow: hidden; }
+
+/* 첫 화면 */
+.hero { position: relative; margin-top: calc(-1 * var(--header-h)); height: min(calc(100svh - var(--band-h)), 1172px); min-height: 560px; overflow: hidden; display: flex; align-items: flex-end; padding: 0 var(--gutter) 104px; }
+.hero-bg { position: absolute; inset: 0; }
+/* PC: 사진은 머리말 아래에서 시작한다(머리와 위 조명이 머리말에 가리지 않게). 머리말 뒤에는 연기만 비친다 */
+.hero-bg img { position: absolute; left: 0; top: var(--header-h); height: calc(100% - var(--header-h)); object-position: 78% 0; }
+.hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s; }
+/* 첫 화면 영상(손님 패션 촬영 영상, 대표 11-14 "영상 그대로, 어둡게 하지 말고 연기도 빼"): 밝기·색을 건드리지 않는다.
+   PC·휴대폰 모두 또렷한 영상이 첫 화면 전체(머리말 아래)를 덮는다(대표 11-14 "둘 다 전체 화면을 덮어야 됨", 또렷한 영상으로 가득 선택).
+   PC는 화면 비율이 16:9에 가까워 거의 안 잘리고, 휴대폰은 세로라 양옆이 잘린다. 나중에 영상이 바뀌어도 맞도록 정가운데 기준으로 자른다(대표 11-14) */
+.hero { background: #d0cecd; }
+.hero { --hw: min(clamp(64px, 12.4vw, 196px), 16.5vh); }
+html.deck .hero { --hw: min(12.4vw, 15vh); }
+.hero-vid { position: absolute; left: 0; top: var(--header-h); width: 100%; height: calc(100% - var(--header-h)); object-fit: cover; object-position: 50% 50%; }
+/* 세로 화면(휴대폰)은 세로 영상을 위쪽 기준으로 맞춘다(머리가 잘리지 않게) */
+@media (max-aspect-ratio: 4/5) { .hero-vid { object-position: 50% 0; } }
+.hero .hero-words, .hero .hero-copy h1 { color: var(--l-ink); }
+/* 첫 화면 글자: 화면을 덮는 막 없이 글자 둘레에만 옅은 밝은 그림자를 둬서 뒤가 어두운 곳(검은 장비·카메라)에서도 진한 글이 읽힌다(대표 11-17) */
+.hero .hero-words, .hero .hero-copy h1 { transition: color 0.3s ease, text-shadow 0.3s ease; }
+.hero .hero-words { text-shadow: 0 0 4px rgba(255, 255, 255, 0.6), 0 0 18px rgba(255, 255, 255, 0.6); }
+.hero .hero-copy h1 { text-shadow: 0 0 2px #fff, 0 0 6px rgba(255, 255, 255, 0.9), 0 0 14px rgba(255, 255, 255, 0.6); }
+/* 큰 글과 소개 글은 각각 뒤에 깔린 영상 밝기를 0.2초마다 재서, 글 전체를 진한 색(밝은 장면) ↔ 흰색(어두운 장면) 한 가지로 바꾼다.
+   스크립트가 .hero에 words-light·lead-light를 켜고 끈다. 글자가 조각조각 흰·검으로 갈리지 않는다(대표 11-17). 휴대폰도 같다(흰 막을 뺌, 대표 11-17) */
+.hero.words-light .hero-words { color: #fff; text-shadow: 0 0 4px rgba(0, 0, 0, 0.5), 0 0 18px rgba(0, 0, 0, 0.5); }
+.hero.lead-light .hero-copy h1 { color: #fff; text-shadow: 0 0 2px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.7), 0 0 14px rgba(0, 0, 0, 0.45); }
+.hero .btn-solid { background: var(--l-ink); border-color: var(--l-ink); color: #fff; }
+.hero .btn-solid:hover { background: transparent; color: var(--l-ink); }
+.hero .btn-line { border-color: var(--l-ink); background: transparent; color: var(--l-ink); }
+.hero .btn-line:hover { background: var(--l-ink); color: #fff; }
+.hero .wheel { border-color: var(--l-ink); }
+.hero .wheel-dot { background: var(--l-ink); }
+/* 흐르는 띠도 영상 위 맨 아래에 겹쳐 올린다(대표 11-14). 밝은 영상에 맞춰 반투명 흰 판(뒤가 흐리게 비침), 검은 글, 금빛 별 */
+.hero { height: min(100svh, 1172px); padding-bottom: calc(104px + var(--band-h)); }
+.band { position: relative; z-index: 2; margin-top: calc(-1 * var(--band-h)); background: rgba(246, 244, 240, 0.58); -webkit-backdrop-filter: blur(12px) saturate(1.05); backdrop-filter: blur(12px) saturate(1.05); border-top-color: rgba(17, 17, 17, 0.1); border-bottom-color: rgba(17, 17, 17, 0.1); }
+.band .band-set span { color: var(--l-ink); }
+.band .spark line { stroke: var(--l-gold); }
+.hero .scroll-hint { bottom: calc(22px + var(--band-h)); }
+.hero-copy { position: relative; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: end; }
+.hero-words { grid-column: 1 / -1; font-size: var(--hw); line-height: 0.9; text-transform: none; }
+.hero-words .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.hero-words .line > span { display: block; }
+.hero h1 { margin-top: clamp(22px, 2.8vw, 44px); max-width: 24em; font-size: clamp(18px, 1.7vw, 25px); font-weight: 400; line-height: 1.6; color: var(--paper); }
+.hero h1 .m-br { display: none; }
+.hero-actions { display: flex; gap: 12px; margin-top: clamp(22px, 2.8vw, 44px); }
+.scroll-hint { position: absolute; left: 50%; bottom: 22px; width: 64px; height: 64px; margin-left: -32px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.wheel { position: relative; display: block; width: 28px; height: 46px; margin: 0 auto; border: 1.5px solid var(--paper); border-radius: 999px; }
+.wheel-dot { position: absolute; left: 50%; top: 9px; width: 2px; height: 9px; margin-left: -1px; border-radius: 2px; background: var(--paper); }
+.arrow { display: none; width: 20px; height: 20px; margin: 0 auto; border-right: 1.5px solid var(--paper); border-bottom: 1.5px solid var(--paper); transform: rotate(45deg); }
+
+/* 흐르는 띠: 서비스 이름 */
+.band { overflow: hidden; height: var(--band-h); display: flex; align-items: center; border-top: 1px solid var(--thread); border-bottom: 1px solid var(--thread); }
+.band-track { display: flex; width: max-content; }
+.band-set { display: flex; align-items: center; flex: none; }
+.band-set span { font-family: var(--display); font-size: clamp(22px, 2.4vw, 36px); font-weight: 400; font-style: italic; letter-spacing: 0; line-height: 1.2; color: var(--paper); white-space: nowrap; padding: 0 clamp(18px, 2.2vw, 36px); }
+.band-set svg { flex: none; width: 34px; height: 17px; }
+.spark line { stroke: #ffffff; stroke-width: 1.2; stroke-linecap: round; }
+
+/* 소개 */
+.intro { padding: var(--section) var(--gutter) 0; }
+.intro-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: clamp(32px, 4vw, 64px); margin-top: clamp(36px, 4.5vw, 72px); }
+.statement { grid-column: 1 / span 8; font-family: var(--serif-ko); font-size: clamp(28px, 3.7vw, 58px); font-weight: 400; line-height: 1.42; letter-spacing: -0.01em; color: var(--paper); }
+.statement .word { transition: opacity 0.4s; }
+.intro-text { grid-column: 7 / span 6; display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; row-gap: 16px; }
+
+/* 하는 일: 고르면 사진과 설명이 바뀐다 */
+.services { padding: var(--section) var(--gutter) 0; }
+.svc-list { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: repeat(5, auto) 1fr; column-gap: clamp(24px, 4vw, 72px); margin-top: clamp(40px, 5vw, 80px); border-top: 1px solid var(--thread); }
+.svc { display: contents; }
+.svc-tab { grid-column: 1; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 84px; padding: 18px 0; border: 0; border-bottom: 1px solid var(--thread); background: transparent; color: var(--stone); text-align: left; font-family: var(--display); font-size: clamp(24px, 2.9vw, 46px); font-weight: 500; font-variation-settings: 'opsz' 20; letter-spacing: -0.015em; line-height: 1.05; cursor: pointer; transition: color 0.2s; }
+.svc-tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--paper); transform: scaleX(0); transform-origin: left center; transition: transform 0.5s var(--ease); }
+.svc-tab svg { flex: none; order: 2; width: 44px; height: 22px; opacity: 0; transition: opacity 0.2s; overflow: visible; }
+.svc-tab:hover { color: var(--mist); }
+.svc-tab[aria-expanded="true"] { color: var(--paper); }
+.svc-tab[aria-expanded="true"]::after { transform: scaleX(1); }
+.svc-tab[aria-expanded="true"] svg { opacity: 1; }
+/* 내용: 다섯 개를 같은 자리에 겹쳐 두고, 고른 것이 앞 사진 위로 왼쪽에서 닦이듯 나타난다 */
+.svc-panel { grid-column: 2; grid-row: 1 / -1; position: relative; z-index: 0; padding-top: 24px; opacity: 0; visibility: hidden; }
+.svc-panel.prev { z-index: 1; opacity: 1; visibility: visible; }
+.svc-panel.on { z-index: 2; opacity: 1; visibility: visible; }
+.svc-photo { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: var(--tile); }
+.svc-body { transition: opacity 0.3s 0.12s; }
+.svc-panel.prev .svc-body { opacity: 0; transition: opacity 0.1s; }
+.svc-photo figcaption, .work figcaption .tag { font-size: 13px; }
+.svc-photo figcaption { position: absolute; left: 14px; bottom: 12px; padding: 2px 10px; background: rgba(10, 10, 10, 0.6); color: var(--paper); }
+.photo-slot { display: flex; align-items: center; justify-content: center; height: 100%; padding: 24px; border: 1px dashed var(--stone); color: var(--stone); font-size: 15px; text-align: center; }
+.svc-body h3 { margin-top: 28px; font-family: var(--serif-ko); font-size: clamp(22px, 2.2vw, 32px); font-weight: 500; line-height: 1.45; color: var(--paper); }
+.svc-body p { margin-top: 14px; max-width: 34em; }
+.keywords { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.keywords li { padding: 4px 14px; border: 1px solid var(--thread); border-radius: 999px; font-size: 14px; color: var(--mist); }
+
+/* 작업 */
+.works { padding: var(--section) 0 0; }
+.works[hidden], .hero-actions .btn[hidden] { display: none !important; }
+.works .section-title { padding: 0 var(--gutter); }
+.works-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: clamp(40px, 6vw, 96px); margin-top: clamp(40px, 5vw, 80px); padding: 0 var(--gutter); }
+.work { margin: 0; }
+.work-frame { position: relative; overflow: hidden; background: var(--tile); }
+.work-frame img { height: 116%; will-change: transform; }
+.work-a { grid-column: 1 / -1; }
+.work-a .work-frame { aspect-ratio: 21 / 9; }
+.work-b { grid-column: 1 / span 6; }
+.work-c { grid-column: 8 / span 5; margin-top: clamp(40px, 9vw, 150px); }
+.work-b .work-frame, .work-c .work-frame { aspect-ratio: 4 / 3; }
+.work figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 14px; color: var(--paper); font-size: 16px; }
+.work figcaption .tag { color: var(--stone); }
+
+/* 증거 요소 자리: 손님 자료가 있어야 채운다 */
+.proof { padding: var(--section) var(--gutter) 0; }
+.proof-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; padding-bottom: 20px; border-bottom: 1px solid var(--thread); }
+.proof-head h2 { font-size: 17px; font-weight: 600; color: var(--paper); }
+.proof-head p { font-size: 14px; color: var(--stone); }
+.proof-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.proof-row li { display: flex; align-items: center; justify-content: center; min-height: 88px; border: 1px dashed var(--stone); color: var(--stone); font-size: 14px; }
+
+/* 과정 */
+.process { padding: var(--section) var(--gutter) 0; }
+.steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; margin-top: clamp(48px, 6vw, 96px); }
+.steps-line { position: absolute; left: 0; right: 0; top: 71px; height: 1px; background: var(--thread); }
+.steps-fill { position: absolute; left: 0; top: 71px; height: 1px; width: 100%; background: var(--paper); transform: scaleX(0); transform-origin: left center; }
+.step { position: relative; padding-right: clamp(8px, 2vw, 32px); }
+.burst { display: block; width: 144px; height: 72px; overflow: visible; }
+.burst line { stroke: #ffffff; stroke-width: 1; stroke-linecap: round; stroke-dasharray: 70; stroke-dashoffset: 70; transition: stroke-dashoffset 0.9s var(--ease); }
+.burst circle { fill: #ffffff; opacity: 0.3; transition: opacity 0.4s; }
+.step-text { opacity: 0.32; transition: opacity 0.6s; }
+.step.on .burst line { stroke-dashoffset: 0; }
+.step.on .burst circle, .step.on .step-text { opacity: 1; }
+.step-name { margin-top: 28px; font-family: var(--display); font-size: 24px; font-weight: 500; font-style: italic; color: var(--paper); }
+.step h3 { margin-top: 10px; font-size: 20px; font-weight: 600; line-height: 1.45; color: var(--paper); }
+.step-text p:last-child { margin-top: 10px; font-size: 16px; line-height: 1.75; }
+
+/* 문의: 이 쪽에서 하나뿐인 흰 면 */
+.cta { margin-top: var(--section); padding: clamp(88px, 11vw, 176px) var(--gutter); background: var(--paper); color: var(--ink); }
+.cta .display { color: var(--ink); font-size: clamp(52px, 10.5vw, 168px); line-height: 0.92; }
+.cta-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px; margin-top: clamp(28px, 3.6vw, 56px); }
+.cta-row p { max-width: 24em; font-family: var(--serif-ko); font-size: clamp(20px, 2vw, 30px); font-weight: 500; line-height: 1.5; }
+.cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.cta .btn { min-height: 64px; padding: 0 40px; font-size: 18px; border-color: var(--ink); }
+.cta .btn-solid { background: var(--ink); color: var(--paper); }
+.cta .btn-solid:hover { background: transparent; color: var(--ink); }
+.cta .btn-line { color: var(--ink); }
+.cta .btn-line:hover { background: var(--ink); color: var(--paper); }
+
+/* 바닥글 */
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px 48px; padding: 48px var(--gutter) 116px; font-size: 14px; color: var(--stone); }
+.slot { padding: 12px 16px; border: 1px dashed var(--stone); color: var(--stone); }
+.footer-links { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+
+/* 오른쪽 아래에 떠 있는 버튼 (대표 지시 2026-11-11). 평소에는 버튼 하나, 누르면 네 개가 위로 펼쳐진다.
+   모양은 2026-11-10-pages/pages.css의 같은 묶음을 그대로 옮겼고, 여기서는 화면에 고정한다. */
+
+@media (max-width: 900px) {
+  .nav { display: none; }
+  .quick-apply, .menu-button { display: inline-flex; }
+  .site-header { gap: 10px; }
+  /* 휴대폰 머리말을 얇게(60px, 대표 2026-11-11). 메뉴 버튼은 보이는 크기만 줄이고 누르는 범위는 44px로 둔다 */
+  :root { --header-h: 60px; }
+  .wordmark { font-size: 18px; }
+  .site-header .wordmark { gap: 9px; }
+  .wordmark-logo { height: 28px; }
+  .wordmark-type { height: 19px; }
+  /* 휴대폰도 첫 화면 맨 아래에 띠가 보이게: 띠를 첫 화면 아래쪽에 겹쳐 올리고, 아래 표시(화살표)는 휴대폰에서 뺀다. 흐르는 띠가 아래에 더 있다는 신호가 된다(대표 2026-11-11) */
+  :root { --band-h: 72px; }
+  .hero { height: min(100svh, 1172px); padding-bottom: calc(var(--band-h) + 32px); min-height: 592px; }
+  .band { position: relative; z-index: 2; margin-top: calc(-1 * var(--band-h)); }
+  .scroll-hint { display: none; }
+  /* 휴대폰도 글 뒤에 막을 깔지 않는다. 영상이 원래 밝기로 다 보이고, 글은 PC처럼 장면 밝기에 따라 진한 색 ↔ 흰색(대표 11-17 "흰 막 때문에 뒷배경이 잘 안 보인다") */
+  .hero-copy { display: block; }
+  .hero-words { font-size: min(18.5vw, 12.5vh); }
+  .hero h1 .m-br { display: inline; }
+  .hero-actions .btn { flex: 1 1 0; padding: 0 12px; min-height: 52px; font-size: 16px; }
+  .wheel { display: none; }
+  .arrow { display: block; }
+  .statement { grid-column: 1 / -1; }
+  .intro-text { grid-column: 1 / -1; grid-template-columns: 1fr; }
+  .svc-list { display: block; }
+  .svc { display: block; border-bottom: 1px solid var(--thread); }
+  .svc-tab { min-height: 72px; border-bottom: 0; font-size: clamp(24px, 7.4vw, 34px); }
+  .svc-panel { display: none; padding: 4px 0 32px; }
+  .svc-panel.on { display: block; }
+  .works-grid { column-gap: 0; row-gap: 40px; }
+  .work-a, .work-b, .work-c { grid-column: 1 / -1; margin-top: 0; }
+  .work-a .work-frame { aspect-ratio: 4 / 3; }
+  .proof-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: 1fr; row-gap: 40px; padding-left: 0; }
+  .steps-line, .steps-fill { display: none; }
+  .step { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 20px; padding-right: 0; }
+  .burst { width: 72px; height: 36px; margin-top: 8px; }
+  .burst line { stroke-width: 1.8; }
+  .step-name { margin-top: 0; }
+  .cta-actions { width: 100%; }
+  .cta .btn { flex: 1 1 0; min-height: 56px; padding: 0 12px; font-size: 17px; }
+  .site-footer { padding-bottom: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: 0.01ms !important; }
+  .burst line { stroke-dashoffset: 0; }
+  .burst circle, .step-text { opacity: 1; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   3판: PC에서 휠 한 번에 한 화면씩 넘긴다 (html.deck).
+   넓고(1100px 이상) 높이가 충분하고(620px 이상) 마우스를 쓰는 화면에서만 켠다.
+   그 밖(휴대폰, 태블릿, 작은 창, 움직임 줄이기 설정)은 위의 2판 배치대로 스크롤한다.
+   ───────────────────────────────────────────────────────────────────────── */
+.deck-index, .haze { display: none; }
+
+/* 스크롤하는 화면(휴대폰, 태블릿, 작은 창)에 PC의 반응 세 가지를 스크롤에 맞춰 옮겼다 (html.fx: 스크립트가 켜져 있고 움직임 줄이기 설정이 아닐 때).
+   1) 소개 제목: 윤곽선만 있다가 화면에 올라오면 빛이 왼쪽에서 오른쪽으로 훑고 그 뒤 천천히 떠돌며, 빛 자리만 글자가 채워진다(PC와 같은 효과)
+   2) 작업 사진: 화면 가운데에 오면 흑백에서 색이 돌아온다
+   3) 문의 구역: 화면에 올라오는 만큼 위쪽에서 빛이 번지며 흰 면이 드러난다 (동작 코드에서 잘라내기 영역을 키운다) */
+html.fx:not(.deck) .reveal-title { position: relative; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.46); }
+/* 휴대폰·작은 창도 PC와 같은 조명 효과: 빛이 닿은 자리만 글자가 채워진다. 마우스가 없으니 빛이 스스로 움직인다(대표 11-14 "PC와 똑같은 효과를 모션그래픽으로") */
+html.fx:not(.deck) .reveal-title::after { content: attr(data-text); position: absolute; left: 0; right: 0; top: 0; color: var(--paper); -webkit-text-stroke: 0 transparent; -webkit-mask-image: radial-gradient(circle var(--lr, 0px) at var(--lx, -50%) var(--ly, 50%), #000 0, #000 28%, transparent 100%); mask-image: radial-gradient(circle var(--lr, 0px) at var(--lx, -50%) var(--ly, 50%), #000 0, #000 28%, transparent 100%); }
+html.fx:not(.deck) .work-frame img { filter: grayscale(1) brightness(0.6); transition: filter 0.7s; }
+html.fx:not(.deck) .work.lit .work-frame img { filter: none; }
+
+html.deck, html.deck body { height: 100%; overflow: hidden; }
+html.deck .site-header { position: fixed; left: 0; right: 0; transition: background 0.5s; }
+html.deck.on-light .site-header { background: rgba(10, 10, 10, 0.94); }
+html.deck .scene { position: fixed; inset: 0; z-index: 1; margin: 0; overflow: hidden; background: var(--ink); opacity: 0; pointer-events: none; }
+html.deck .scene.current { z-index: 2; opacity: 1; pointer-events: auto; }
+html.deck .intro, html.deck .services, html.deck .works, html.deck .process { padding: calc(var(--header-h) + clamp(18px, 4.4vh, 52px)) var(--gutter) clamp(22px, 5vh, 60px); }
+html.deck .scene .section-title { font-size: clamp(30px, min(4.2vw, 7.5vh), 68px); }
+
+/* 장면에 들어올 때: 제목은 아래에서 올라오고, 내용은 차례로 나타난다 */
+html.deck .mask { display: block; overflow: hidden; padding-bottom: 0.08em; }
+html.deck .mask > span { display: block; transform: translateY(108%); transition: transform 1s var(--ease); }
+html.deck .scene.in .mask > span { transform: none; transition-delay: 0.3s; }
+html.deck .rise { opacity: 0; transform: translateY(26px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+html.deck .scene.in .rise { opacity: 1; transform: none; transition-delay: calc(0.34s + var(--i, 0) * 0.09s); }
+/* 소개 제목은 떠오르지 않고 금색 윤곽선이 왼쪽부터 그려지며 나타난다(스크립트의 clip-path, 떠오르기와 겹치면 다 그려진 뒤에야 보였다) */
+html.deck .intro .reveal-title.rise { transform: none; transition: none; }
+html.deck .intro.in .reveal-title.rise { opacity: 1; transition: none; }
+
+/* 화면 이동 표시(오른쪽 가운데). 흰 화면 위에서는 검게 보인다 */
+html.deck .deck-index { display: flex; flex-direction: column; gap: 4px; position: fixed; right: 18px; top: 50%; z-index: 35; transform: translateY(-50%); mix-blend-mode: difference; }
+.deck-index button { position: relative; width: 30px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.deck-index button::before { content: ""; position: absolute; right: 0; top: 50%; width: 12px; height: 2px; margin-top: -1px; background: #fff; opacity: 0.45; transition: width 0.5s var(--ease), opacity 0.3s; }
+.deck-index button:hover::before { opacity: 1; }
+.deck-index button[aria-current="true"]::before { width: 30px; opacity: 1; }
+.deck-index button span { position: absolute; right: 42px; top: 50%; transform: translateY(-50%); font-size: 13px; line-height: 1; color: #fff; white-space: nowrap; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.deck-index button:hover span, .deck-index button:focus-visible span { opacity: 1; }
+
+/* 연기와 조명: 첫 화면의 촬영 조명이 다른 화면에서도 마우스를 따라온다 */
+html.deck .haze { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity 0.9s; }
+html.deck.haze-on .haze { opacity: 1; }
+
+/* 장면 1: 첫 화면 + 흐르는 띠 */
+html.deck .scene-hero { display: flex; flex-direction: column; }
+html.deck .hero { flex: 1 1 0; height: auto; min-height: 0; margin-top: 0; padding-bottom: calc(clamp(84px, 11vh, 104px) + var(--band-h)); }
+html.deck .hero-words { font-size: var(--hw); }
+html.deck .band { flex: none; }
+
+/* 장면 2: 소개. 제목은 윤곽선만 있고, 조명이 닿는 곳만 흰 글자로 드러난다 */
+html.deck .intro { display: flex; flex-direction: column; justify-content: center; }
+html.deck .intro .section-title { align-self: flex-start; font-size: clamp(44px, min(7.7vw, 15vh), 150px); white-space: nowrap; }
+html.deck .reveal-title { position: relative; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.46); }
+html.deck .reveal-title::after { content: attr(data-text); position: absolute; left: 0; top: 0; color: var(--paper); -webkit-text-stroke: 0 transparent; -webkit-mask-image: radial-gradient(circle var(--lr, 0px) at var(--lx, 50%) var(--ly, 50%), #000 0, #000 28%, transparent 100%); mask-image: radial-gradient(circle var(--lr, 0px) at var(--lx, 50%) var(--ly, 50%), #000 0, #000 28%, transparent 100%); }
+html.deck .intro-grid { margin-top: clamp(24px, 5.4vh, 68px); row-gap: clamp(18px, 4.6vh, 60px); }
+html.deck .statement { font-size: clamp(26px, min(3.7vw, 6.4vh), 58px); }
+
+/* 장면 3: 하는 일. 휠을 굴리면 서비스가 하나씩 넘어간다 */
+html.deck .services { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr repeat(5, auto) 1.3fr; column-gap: clamp(24px, 4vw, 72px); }
+html.deck .services .section-title { grid-column: 1; grid-row: 1; }
+html.deck .svc-list { display: contents; }
+html.deck .svc-tab { min-height: clamp(50px, 8.6vh, 84px); padding: clamp(8px, 1.6vh, 18px) 0; font-size: clamp(22px, min(2.7vw, 4.9vh), 44px); opacity: 0; transform: translateY(22px); transition: color 0.2s, opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+html.deck .scene.in .svc-tab { opacity: 1; transform: none; transition-delay: 0s, calc(0.36s + var(--i, 0) * 0.07s), calc(0.36s + var(--i, 0) * 0.07s); }
+html.deck .svc:nth-child(1) .svc-tab { grid-row: 3; --i: 0; border-top: 1px solid var(--thread); }
+html.deck .svc:nth-child(2) .svc-tab { grid-row: 4; --i: 1; }
+html.deck .svc:nth-child(3) .svc-tab { grid-row: 5; --i: 2; }
+html.deck .svc:nth-child(4) .svc-tab { grid-row: 6; --i: 3; }
+html.deck .svc:nth-child(5) .svc-tab { grid-row: 7; --i: 4; }
+html.deck .svc-panel { grid-row: 1 / -1; display: flex; flex-direction: column; min-height: 0; padding-top: 0; }
+html.deck .svc-photo { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+html.deck .svc-photo img, html.deck .work-frame img { transform: translate3d(calc(var(--px, 0) * -12px), calc(var(--py, 0) * -9px), 0) scale(1.06); }
+html.deck .svc-body { flex: none; min-height: var(--body-h, 0px); }
+html.deck .svc-body h3 { margin-top: clamp(14px, 2.6vh, 26px); font-size: clamp(19px, min(1.9vw, 3.4vh), 29px); }
+html.deck .svc-body p { margin-top: clamp(6px, 1.4vh, 14px); font-size: 16px; line-height: 1.7; }
+html.deck .keywords { margin-top: clamp(8px, 1.8vh, 18px); padding-right: max(0px, calc(104px - var(--gutter))); } /* 오른쪽 아래 떠 있는 버튼 자리를 비운다 */
+
+/* 장면 4: 작업. 올려 둔 사진이 넓어지고 색이 돌아온다 */
+html.deck .works { display: flex; flex-direction: column; padding-left: 0; padding-right: 0; }
+html.deck .works-grid { flex: 1 1 0; min-height: 0; display: flex; gap: 12px; margin-top: clamp(16px, 3.4vh, 40px); }
+html.deck .work { position: relative; flex: 1 1 0; min-width: 0; margin: 0; cursor: pointer; transition: flex-grow 0.8s var(--ease); }
+html.deck .work.open { flex-grow: 3.4; }
+html.deck .work-frame { height: 100%; aspect-ratio: auto; clip-path: inset(100% 0 0 0); transition: clip-path 1.1s var(--ease); }
+html.deck .scene.in .work-frame { clip-path: inset(0 0 0 0); transition-delay: calc(0.3s + var(--i, 0) * 0.12s); }
+html.deck .work-frame img { height: 100%; filter: grayscale(1) brightness(0.55); transition: filter 0.7s; }
+html.deck .work.open .work-frame img { filter: none; }
+html.deck .work-a img { object-position: 43% 50%; }
+html.deck .work-b img { object-position: 46% 50%; }
+html.deck .work figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 56px 20px 16px; background: linear-gradient(to top, rgba(10, 10, 10, 0.72), rgba(10, 10, 10, 0)); white-space: nowrap; opacity: 0; transition: opacity 0.6s 0.9s; }
+html.deck .scene.in .work figcaption { opacity: 1; }
+html.deck .work figcaption .tag { color: var(--mist); opacity: 0; transition: opacity 0.3s; }
+html.deck .work.open figcaption .tag { opacity: 1; }
+html.deck .works .proof { display: flex; align-items: center; gap: 24px; margin-top: clamp(12px, 2.4vh, 28px); padding: 0 max(var(--gutter), 124px) 0 var(--gutter); }
+html.deck .proof-head { flex: none; padding: 0; border: 0; }
+html.deck .proof-head p { display: none; }
+html.deck .proof-row { flex: 1 1 0; margin-top: 0; }
+html.deck .proof-row li { min-height: clamp(36px, 6vh, 56px); }
+
+/* 장면 5: 과정. 들어오면 네 단계가 차례로 켜지고, 올려 둔 단계만 밝게 남는다 */
+html.deck .process { display: flex; flex-direction: column; --bh: clamp(60px, min(7vw, 13vh), 116px); }
+html.deck .steps { margin: auto 0; }
+html.deck .burst { width: calc(var(--bh) * 2); height: var(--bh); transform-origin: 50% 100%; transition: transform 0.6s var(--ease); }
+html.deck .steps-line, html.deck .steps-fill { top: calc(var(--bh) - 1px); }
+html.deck .step { transition: opacity 0.4s; }
+html.deck .steps.done:hover .step:not(:hover) { opacity: 0.38; }
+html.deck .step:hover .burst { transform: scale(1.12); }
+html.deck .step-name { margin-top: clamp(16px, 3vh, 32px); font-size: clamp(22px, 2vw, 30px); }
+
+/* 장면 6: 문의 + 바닥글. 조명이 화면 전체로 번지며 흰 면이 된다 */
+html.deck .scene-end { display: flex; flex-direction: column; background: var(--paper); }
+html.deck .cta { flex: 1 1 0; min-height: 0; margin-top: 0; padding: calc(var(--header-h) + 2vh) var(--gutter) 3vh; display: flex; flex-direction: column; justify-content: center; }
+html.deck .cta .display { font-size: min(11.2vw, 30vh); white-space: nowrap; }
+html.deck .cta .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.03em 0.08em; margin: 0 -0.03em; }
+html.deck .cta .w > span { display: inline-block; transform: translateY(108%); transition: transform 1.1s var(--ease); }
+html.deck .scene.in .cta .w > span { transform: none; transition-delay: calc(0.5s + var(--i, 0) * 0.11s); }
+html.deck .cta-row { margin-top: clamp(20px, 4.5vh, 56px); }
+html.deck .site-footer { flex: none; align-items: center; padding: clamp(14px, 2.6vh, 28px) max(var(--gutter), 124px) clamp(14px, 2.6vh, 28px) var(--gutter); background: var(--ink); }
+html.deck .site-footer > div:first-child { display: flex; align-items: center; gap: 24px; }
+html.deck .footer-links { flex-direction: row; align-items: center; gap: 24px; }
+html.deck .slot { padding: 8px 14px; }
+/* 쪽 사이 이동(대표 11-12 "메뉴 이동할 때 끊김·튀는 현상"): 여덟 쪽 머리말이 같은 자리에 있게 하고, 화면은 겹쳐 바뀐다.
+   - 머리말 버튼 폭을 같게(문구는 그대로): 버튼 글자가 쪽마다 달라도 메뉴 자리가 움직이지 않는다
+   - 스크롤 막대를 그리지 않는다: 스크롤하는 쪽(CONTACT, 좁은 창)과 한 화면씩 넘기는 쪽의 화면 폭이 같다. 휠·키보드·손가락 스크롤은 그대로 된다
+   - 쪽 넘김: 크롬의 같은 사이트 안 이동 효과. 머리말은 따로 이름을 붙여 제자리에 둔다 */
+.site-header .nav .btn { min-width: 128px; }
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; } }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   화이트·골드 (손님 요청, 대표 11-14 · 지시서 017 · 설계 light-design.md)
+   암실(첫 화면) → 촬영 조명이 한 대씩 켜지면 흰 호리존 스튜디오(소개·하는 일·과정) → 조명이 꺼지면 다시 암실(문의).
+   흰 화면에서 마우스(주 조명)는 빛 대신 그림자로 보인다: 두 겹 그림자, 색 없는 조명 낙차, 큰 제목의 바닥 반사.
+   색 값은 엔터테인먼트 밝은 판과 같다. 금색은 선·번호·작은 표시에만 쓴다.
+   ───────────────────────────────────────────────────────────────────────── */
+@property --sx { syntax: '<number>'; inherits: true; initial-value: 0.7; }
+@property --sy { syntax: '<number>'; inherits: true; initial-value: 0.7; }
+@property --sa { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --sk { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --sf { syntax: '<number>'; inherits: true; initial-value: 1; }
+:root { --l-paper: #ffffff; --l-mist: #f5f4f1; --l-ink: #141414; --l-sub: #6d6a65; --l-hair: #e5e1da; --l-gold: #a4865a; --l-dark: #121110; --kx: 22%; --ky: 10%; }
+/* 흰 호리존: 순백, 아래쪽이 바닥처럼 아주 옅게 물든다(벽과 바닥이 만나는 곡선) */
+.intro, .services, .process, html.deck .scene.intro, html.deck .scene.services, html.deck .scene.process { background: linear-gradient(to bottom, #ffffff 0%, #ffffff 64%, #f8f7f4 73%, #f1f0ec 100%); color: var(--l-sub); }
+.intro, .services, .process { position: relative; isolation: isolate; }
+/* 조명 낙차: 주 조명(마우스)에서 먼 곳이 아주 옅은 회색으로 가라앉는다. 색 없이 4~5% */
+.intro::before, .services::before, .process::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(135% 110% at var(--kx) var(--ky), rgba(0, 0, 0, 0) 32%, rgba(38, 30, 18, 0.055) 100%); }
+.intro .display, .services .display, .process .display { color: var(--l-ink); }
+:is(.intro, .services, .process) :focus-visible { outline-color: var(--l-ink); }
+/* 그림자 두 겹: 바로 밑에 붙는 짧은 그림자 + 길고 부드러운 그림자. --sx·--sy는 조명에서 그 물건으로 향하는 방향과 길이(0~1), --sa는 진하기, --sk는 넘김 때 줄어드는 정도 */
+.services .section-title, .process .section-title, .intro .reveal-title::after { filter: drop-shadow(calc(var(--sx) * var(--sk) * 3px) calc(var(--sy) * var(--sk) * 3px) 2px rgba(0, 0, 0, calc(0.10 * var(--sa) * var(--sk)))) drop-shadow(calc(var(--sx) * var(--sk) * 16px) calc(var(--sy) * var(--sk) * 16px) 18px rgba(0, 0, 0, calc(0.16 * var(--sa) * var(--sk)))); }
+/* 소개: 금색 1px 윤곽선 제목, 조명이 닿는 곳만 검게 차오른다 */
+.intro .reveal-title { color: var(--l-ink); }
+html.fx .intro .reveal-title, html.deck .intro .reveal-title { color: transparent; -webkit-text-stroke: 1px var(--l-gold); }
+html.fx:not(.deck) .reveal-title::after, html.deck .reveal-title::after { color: var(--l-ink); }
+.statement { color: var(--l-ink); }
+.intro-text p { color: var(--l-sub); }
+/* 하는 일 */
+.services .svc-list { border-top-color: var(--l-hair); }
+.svc-tab { color: var(--l-sub); border-bottom-color: var(--l-hair); }
+html.deck .svc:nth-child(1) .svc-tab { border-top-color: var(--l-hair); }
+.svc-tab:hover { color: var(--l-sub); }
+.svc-tab[aria-expanded="true"] { color: var(--l-ink); }
+.svc-tab::after { background: var(--l-gold); }
+.svc-tab .spark line { stroke: var(--l-gold); }
+@media (max-width: 900px) { .svc { border-bottom-color: var(--l-hair); } }
+/* 사진은 걸린 액자: 흰 여백 10px, 금색 1px 테두리, 드리우는 그림자. 사진을 갈아 끼울 때(--sf) 그림자가 한 번 옅어진다 */
+.svc-photo { margin: 11px 11px 0; background: var(--l-mist); box-shadow: 0 0 0 10px #fff, 0 0 0 11px var(--l-gold), calc(var(--sx) * var(--sk) * 6px) calc(var(--sy) * var(--sk) * 7px) 8px 8px rgba(0, 0, 0, calc(0.07 * var(--sa) * var(--sf) * var(--sk))), calc(var(--sx) * var(--sk) * 36px) calc(var(--sy) * var(--sk) * 40px) 48px 6px rgba(0, 0, 0, calc(0.22 * var(--sa) * var(--sf) * var(--sk))); }
+.svc-panel.prev .svc-photo { box-shadow: 0 0 0 10px #fff, 0 0 0 11px var(--l-gold); }
+.svc-body h3 { color: var(--l-ink); }
+.svc-body p { color: var(--l-sub); }
+.keywords li { border-color: var(--l-hair); color: var(--l-sub); }
+/* 과정: 선·별 금색, 별마다 작은 그림자 */
+.steps-line { background: var(--l-hair); }
+.steps-fill { background: var(--l-gold); }
+.burst line { stroke: var(--l-gold); }
+.burst circle { fill: var(--l-gold); }
+.burst { filter: drop-shadow(calc(var(--sx) * var(--sk) * 6px) calc(var(--sy) * var(--sk) * 7px) 5px rgba(0, 0, 0, calc(0.13 * var(--sa) * var(--sk)))); }
+.step-name, .step h3 { color: var(--l-ink); }
+.step-name { color: var(--l-gold); }
+.step-text p:last-child { color: var(--l-sub); }
+/* 큰 제목의 바닥 반사: 반짝이는 흰 바닥에 옅게 비친다(넓은 화면에서만, 휴대폰은 지저분해서 뺀다) */
+html.deck .intro .section-title, html.deck .process .section-title { -webkit-box-reflect: below 6px linear-gradient(transparent 64%, rgba(0, 0, 0, 0.055)); }
+/* 문의: 조명이 꺼진 암실. 마지막 빛이 남았던 자리에 아주 옅은 잔광 */
+.cta { position: relative; background: var(--l-dark); color: #fff; }
+.cta .display, .cta-row p { color: #fff; }
+.cta .btn { border-color: #fff; }
+.cta .btn-solid { background: #fff; color: var(--l-ink); }
+.cta .btn-solid:hover { background: transparent; color: #fff; }
+.cta .btn-line { color: #fff; }
+.cta .btn-line:hover { background: #fff; color: var(--l-ink); }
+.site-footer { background: var(--l-dark); }
+html.deck .scene-end { background: var(--l-dark); }
+html.deck .scene-end::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at var(--gx, 64%) var(--gy, 42%), rgba(255, 250, 240, 0.08), rgba(255, 250, 240, 0) 36%); }
+html.deck .scene-end .cta { position: relative; z-index: 1; background: transparent; }
+html.deck .site-footer { position: relative; z-index: 1; background: var(--l-dark); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+/* 스크롤하는 화면: 과정과 문의 사이를 흰 바닥으로 이어 붙인다(사이가 검게 비지 않게) */
+html:not(.deck) .process { padding-bottom: var(--section); }
+/* 스크롤 화면에서는 흰 화면 셋이 이어 붙으므로 바닥 그늘은 마지막(과정)에만 둔다: 소개·하는 일 끝에 회색 띠가 생기지 않게 */
+html:not(.deck) .intro, html:not(.deck) .services { background: #fff; }
+html:not(.deck) .intro::before, html:not(.deck) .services::before { display: none; }
+html:not(.deck) .cta { margin-top: 0; }
+/* 머리말: 흰 화면에서는 흰 바탕에 검은 로고·메뉴, 검은 알약(엔터테인먼트 밝은 판과 같은 방식·값) */
+.site-header { transition: background 0.3s, box-shadow 0.3s; }
+.wordmark-type, .nav a, .menu-button, .quick-apply { transition: filter 0.3s, color 0.3s, background 0.3s, border-color 0.3s; }
+html.lt-wh .site-header { background: rgba(255, 255, 255, 0.86); box-shadow: 0 1px 0 var(--l-hair); }
+html.lt-wh .wordmark-type { filter: invert(1); }
+html.lt-wh .nav a { color: #55524d; }
+html.lt-wh .nav a:hover { color: var(--l-ink); }
+html.lt-wh .nav a[aria-current="page"] { color: var(--l-ink); box-shadow: 0 1.5px 0 var(--l-gold); }
+html.lt-wh .nav .btn { background: var(--l-ink); border-color: var(--l-ink); color: #fff; }
+html.lt-wh .nav .btn:hover { background: transparent; color: var(--l-ink); }
+html.lt-wh .menu-button { color: var(--l-ink); }
+html.lt-wh .quick-apply { background: var(--l-ink); border-color: var(--l-ink); color: #fff; }
+html.lt-wh .site-header :focus-visible { outline-color: var(--l-ink); }
+
+/* 조명 장치: 넘김 1→2(켜짐)와 4→5(꺼짐) 동안만 화면 위에 겹친다. 모두 부드러운 사각 소프트박스와 둥근 번짐(줄무늬·빛살 없음) */
+.rig { display: none; position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+html.deck .rig.on, html.fx:not(.deck) .rig.on { display: block; }
+.rig > * { position: absolute; opacity: 0; will-change: opacity, transform; }
+.rig-dim { inset: 0; background: #000; }
+.rig-wash { left: 0; top: 0; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.72) 30%, rgba(255, 255, 255, 0.22) 62%, rgba(255, 255, 255, 0) 100%); }
+.rig-box { border-radius: 14px; background: #fff; box-shadow: 0 0 40px 18px rgba(255, 255, 255, 0.95), 0 0 120px 60px rgba(255, 255, 255, 0.55); }
+.rig-box.k { right: 5%; top: 9%; width: 9%; height: 30%; }
+.rig-box.f { left: -4%; top: 22%; width: 8%; height: 40%; }
+.rig-bars { left: 14%; right: 14%; top: calc(var(--header-h) + 18px); height: 10px; display: flex; gap: 6%; opacity: 1; }
+.rig-bars i { flex: 1; border-radius: 4px; background: #fff; opacity: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.10), 0 0 14px 6px rgba(255, 255, 255, 0.95), 0 0 50px 24px rgba(255, 255, 255, 0.5); }
+.rig-bars.dim i { box-shadow: 0 0 10px 4px rgba(255, 255, 255, 0.9), 0 6px 22px 6px rgba(0, 0, 0, 0.10); }
+.rig-white { inset: 0; background: linear-gradient(to bottom, #ffffff 0%, #ffffff 64%, #f8f7f4 73%, #f1f0ec 100%); }
+.rig-shade { inset: 0; background: linear-gradient(to bottom, rgba(18, 17, 16, 0.55), rgba(18, 17, 16, 0.12) 55%, rgba(18, 17, 16, 0)), linear-gradient(to left, rgba(18, 17, 16, 0.35), rgba(18, 17, 16, 0) 60%); }
+.rig-left { inset: 0; background: linear-gradient(to right, rgba(18, 17, 16, 0.92), rgba(18, 17, 16, 0.45) 55%, rgba(18, 17, 16, 0.15)); }
+.rig-dark { inset: 0; background: radial-gradient(circle var(--r, 0px) at var(--x, 50%) var(--y, 50%), rgba(18, 17, 16, 0) 0, rgba(18, 17, 16, 0) 45%, rgba(18, 17, 16, 1) 100%); }
+.rig-dark.zero { background: var(--l-dark); }
+/* 흰 화면끼리 넘길 때 올라오는 판의 윗가장자리 그림자 */
+html.deck .scene.sheet { box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.08); }
+
+/* 스크롤하는 화면: 소개가 올라오며 조명이 차례로 켜지고, 문의가 올라오며 꺼진다(동작 코드가 만든 층) */
+.m-dark, .m-light { display: none; }
+html.fx:not(.deck) .m-dark { display: block; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: var(--l-dark); }
+html.fx:not(.deck) .m-light { display: block; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(circle var(--r, 2000px) at var(--cx, 50%) 0, #ffffff 0, #ffffff 40%, rgba(255, 255, 255, 0) 100%); opacity: var(--a, 1); }
+/* 화이트·골드 반응(대표 11-14 "첫 화면 말고 인터랙티브가 없다"): 흰 화면에서 마우스가 조명인 것이 보이게. 깔린 빛은 옅게, 올린 내용은 크게 */
+/* 흰 화면 빛 낙차: 빛 자리는 마우스를 따라온다. 멀어질수록 조금 더 어둡게 */
+html.deck .intro::before, html.deck .services::before, html.deck .process::before { background: radial-gradient(110% 95% at var(--kx) var(--ky), rgba(0, 0, 0, 0) 24%, rgba(38, 30, 18, 0.11) 100%); }
+/* 하는 일: 사진에 마우스를 올리면 조명이 사진 안으로 들어온다(마우스 자리는 밝고 따뜻하게, 둘레는 어둡게, 사진이 조금 다가온다) */
+html.deck .svc-photo::before, html.deck .svc-photo::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.45s var(--ease); }
+html.deck .svc-photo::before { background: radial-gradient(ellipse 30% 44% at var(--mx, 50%) var(--my, 50%), rgba(255, 238, 204, 0.42), rgba(255, 238, 204, 0.12) 55%, rgba(255, 238, 204, 0) 100%); mix-blend-mode: screen; }
+html.deck .svc-photo::after { background: radial-gradient(ellipse 62% 90% at var(--mx, 50%) var(--my, 50%), rgba(18, 17, 16, 0) 30%, rgba(18, 17, 16, 0.30) 100%); }
+html.deck .svc-panel.on .svc-photo:hover::before, html.deck .svc-panel.on .svc-photo:hover::after { opacity: 1; }
+html.deck .svc-photo img { transition: scale 0.8s var(--ease); }
+html.deck .svc-panel.on .svc-photo:hover img { scale: 1.05; }
+/* 과정: 올린 단계에 천장 조명이 내려와 그 단계만 비춘다(빛기둥과 바닥 빛, 별이 금빛으로 빛남, 글이 조금 떠오름) */
+html.deck .step::before { content: ''; position: absolute; z-index: -1; left: calc(var(--bh) * -1.2); width: calc(var(--bh) * 4.4); top: calc(-2.6 * var(--bh)); bottom: -36px; pointer-events: none; opacity: 0; transition: opacity 0.5s var(--ease); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); background: radial-gradient(ellipse 58% 18% at 50% 100%, rgba(176, 144, 92, 0.22), rgba(176, 144, 92, 0) 100%), linear-gradient(to bottom, rgba(232, 210, 168, 0) 0%, rgba(214, 186, 136, 0.20) 100%); }
+html.deck .steps.done .step:hover::before { opacity: 1; }
+html.deck .steps.done .step:hover .burst { filter: drop-shadow(0 0 10px rgba(204, 168, 106, 0.85)) drop-shadow(calc(var(--sx) * var(--sk) * 6px) calc(var(--sy) * var(--sk) * 7px) 5px rgba(0, 0, 0, calc(0.13 * var(--sa) * var(--sk)))); }
+html.deck .step-text { transition: opacity 0.6s, transform 0.5s var(--ease); }
+html.deck .steps.done .step:hover .step-text { transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { html.deck .svc-photo::before, html.deck .svc-photo::after, html.deck .step::before { display: none; } }
+/* 촬영장 공기(대표 11-14 "다크판처럼 기본적으로 다 있어야지"): 다크판의 연기층을 흰 화면에 맞게 다시 깐다.
+   흰 바탕에서는 빛을 더할 수 없어 곱하기(multiply)로 그린다: 조명 밖은 연무가 아주 옅게 흐르고, 마우스 조명 안은 따뜻하게 물들며 금빛 먼지가 떠다닌다 */
+.air { display: none; }
+html.deck .air { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; mix-blend-mode: multiply; opacity: 0; transition: opacity 1.1s var(--ease); }
+html.deck.lt-wh .air { opacity: 1; }
+/* 하는 일 액자 기울기와 유리 반사는 넣었다가 뺐다(대표 11-14 "액자 흔들리는 것도 과해") */
+/* 서비스를 바꾸면 금빛 빛줄기가 새 사진을 닦는다(사진이 하얗게 번쩍이는 셔터는 미디어 쪽 것이라 여기서는 쓰지 않는다, 대표 11-14) */
+html.deck .svc-photo .sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 16%; z-index: 3; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(196, 154, 84, 0) 0%, rgba(206, 164, 92, 0.28) 55%, rgba(222, 184, 112, 0.62) 88%, rgba(236, 204, 140, 0.78) 96%, rgba(236, 204, 140, 0) 100%); }
+html.deck .svc-body h3, html.deck .svc-body p { transition: none; }
+/* 서비스 이름: 마우스를 올리면 오른쪽으로 밀리며 금색 밑줄이 먼저 자라 나온다 */
+html.deck .svc-tab { transition: color 0.2s, opacity 0.9s var(--ease), transform 0.9s var(--ease), padding-left 0.45s var(--ease); }
+html.deck .scene.in .svc-tab:hover { padding-left: 18px; color: var(--l-ink); }
+html.deck .svc-tab:hover::after { transform: scaleX(0.4); }
+html.deck .svc-tab[aria-expanded="true"]:hover::after { transform: scaleX(1); }
+html.deck .svc-tab:hover svg { opacity: 0.5; }
+html.deck .svc-tab[aria-expanded="true"] svg { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { html.deck .air { display: none; } }
+
+/* 사업자 정보: 항목(상호·사업자등록번호·주소) 중간에서 줄이 바뀌지 않게, 항목 사이에서만 바뀐다(2026-11-24) */
+.site-footer .biz-item { white-space: nowrap; }
+
+/* ── 오른쪽 아래 떠 있는 동그라미 단추(대표 11-24 손님 정리, 옛 💬 자리): 회사소개·MCN·브랜드는 카카오톡 상담, 엔터테인먼트는 카카오톡·인스타그램·틱톡·유튜브,
+   미디어는 블로그. 쪽을 열면 차례로 떠오르고 이름표가 한 번 나왔다 들어간다. 올리거나 Tab으로 오면 이름표가 다시 나온다.
+   그 쪽 첫 화면에서만 보인다(ch-dock.js). 주소는 관리자 "사이트 정보"의 연락 링크 칸(data-site-link) ── */
+.ch-dock { position: fixed; right: 24px; bottom: 26px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; transition: opacity 0.5s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s; }
+.ch-dock.away { opacity: 0; transform: translateY(18px); visibility: hidden; pointer-events: none; transition: opacity 0.3s, transform 0.4s, visibility 0s 0.4s; }
+.ch-link { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: #fff; text-decoration: none; background: rgba(12, 12, 14, 0.5); -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.26), 0 12px 30px -12px rgba(0, 0, 0, 0.65); transition: background 0.35s, color 0.35s, box-shadow 0.35s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); animation: ch-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc(0.5s + var(--i, 0) * 0.09s) backwards; }
+.ch-link svg { display: block; }
+/* 서비스 색(대표 11-24 "3번으로", 세 안 비교 뒤): 카카오 노랑, 인스타 그라데이션, 틱톡 검정, 유튜브 빨강, 블로그 초록 */
+.ch-kakao { background: #fee500; color: #191919; }
+.ch-kakao .talk { fill: #fee500; }
+.ch-instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+.ch-tiktok { background: #000; }
+.ch-youtube { background: #ff0000; }
+.ch-blog { background: #03c75a; }
+.ch-kakao, .ch-instagram, .ch-youtube, .ch-blog { box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.65); }
+.ch-tiktok { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 12px 30px -12px rgba(0, 0, 0, 0.65); }
+.ch-link:hover, .ch-link:focus-visible { transform: translateX(-2px) scale(1.06); filter: brightness(1.06); }
+.ch-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.ch-name { position: absolute; right: calc(100% + 12px); top: 50%; padding: 7px 14px; border-radius: 999px; background: #fff; color: #0a0a0a; font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(8px, -50%); box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.55); transition: opacity 0.3s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); animation: ch-intro 3.4s cubic-bezier(0.16, 1, 0.3, 1) calc(1.1s + var(--i, 0) * 0.14s) backwards; }
+.ch-link:hover .ch-name, .ch-link:focus-visible .ch-name { opacity: 1; transform: translate(0, -50%); }
+@keyframes ch-in { from { opacity: 0; transform: translateY(14px) scale(0.9); } }
+@keyframes ch-intro { 0% { opacity: 0; transform: translate(8px, -50%); } 10%, 82% { opacity: 1; transform: translate(0, -50%); } 100% { opacity: 0; transform: translate(4px, -50%); } }
+@media (max-width: 900px) { .ch-dock { right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); gap: 8px; } .ch-link { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .ch-link, .ch-name { animation: none; } }
+/* 브랜드 PC는 첫 화면 아래에 글자 띠가 있어, 떠 있는 단추를 띠 위로 올린다(휴대폰은 올리면 비즈니스 문의하기 단추와 겹쳐 그대로 둔다) */
+@media (min-width: 901px) { .ch-dock { bottom: calc(var(--band-h) + 16px); } }

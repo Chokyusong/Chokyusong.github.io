@@ -113,7 +113,7 @@ RESUME = {
                        ("PDF2Obsidian", "PDF와 강의 자막을 옵시디언 노트로 바꾸는 오픈소스 도구 (2026.06, MIT). 코드와 자동 테스트를 공개했습니다.",
                         "work/pdf2obsidian.html"),
                        ("AI 콘텐츠 기획", "원본 하나를 블로그·유튜브·네이버·SNS 형식으로 나눠 쓰는 OSMU 체계, 검색 최적화(SEO), AI 이미지로 썸네일·광고 소재 제작 (2026.09 –)", None),
-                       ("홈페이지", "오닉소프트 공식 홈페이지 기획·제작·운영, 업종별 견본 22종, 엔터 회사 ASTRA 움직이는 시안 8쪽 (2026.08 –)", "work/onicsoft-homepage.html"),
+                       ("홈페이지", "오닉소프트 공식 홈페이지 기획·제작·운영, 업종별 견본 22종, 엔터 회사 ASTRA 홈페이지 8쪽·관리자 제작과 공개 (2026.08 –)", "work/onicsoft-homepage.html"),
                        ("모션그래픽", "AI 코딩 도구로 코드와 Blender를 다뤄 만든 효과 271종, AutoLed 홍보영상과 방송 알림 (2026.09 –)", "work/motion.html")],
     "education": None,
     "tools": ["ChatGPT · Claude Code · Codex", "Python (기초)", "Photoshop", "After Effects", "Excel"],

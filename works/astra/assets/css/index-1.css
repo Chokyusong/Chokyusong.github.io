@@ -1,0 +1,35 @@
+/* 홈은 확정된 것을 그대로 한 파일로 모았다(대표 11-12 "홈은 저게 끝이야"). 값은 캔버스 홈 PC 판(DesignHome.dc.html)과 확정 시험본 그대로다.
+   움직이는 배경: ../../home-hero-motion.html → /works/astra/assets/js/home-motion.js. 굵기가 숨 쉬는 ASTRA: ../../astra-wordmark.html */
+.home-gl { display: none; }
+.home-gl.ready { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.astra { font-weight: 400; }
+/* 휴대폰에서 가운데 ASTRA가 작다(대표 11-14): 글자 크기 20vw → 23vw, 폭이 화면의 약 87%(393px 폭에서 300→343px). PC는 그대로 */
+@media (max-width: 900px) { .astra { font-size: min(23vw, 47vh); } }
+.astra-letter { animation: astra-breath 1.5s cubic-bezier(.37,0,.63,1) infinite alternate both; }
+@keyframes astra-breath { from { font-variation-settings: "wght" 100; } to { font-variation-settings: "wght" 900; } }
+@media (prefers-reduced-motion: reduce) { .astra-letter { animation: none; font-variation-settings: "wght" 600; } }
+/* 회사소개로 넘어갈 때 덮는 막. 값은 회사소개 첫 화면의 어두운 막(/works/astra/assets/css/pages.css .hero-bg::after)과 같다 */
+/* 회사소개에서 홈을 눌러 돌아왔을 때(PC, /about/이 5초 안에 남긴 표시): 홈→회사소개를 거꾸로. 회사소개가 이미 홈 밝기·빛줄기로 되돌려 놓았으므로
+   홈은 ASTRA만 다시 맺는다: 떠날 때 마지막에 사라진 오른쪽 A부터 0.045초씩, 흐림 14px·위로 6%·1.06배에서 제자리로(0.8초), WE MAKE NEXT는 뒤에.
+   멈춘 그림은 확대가 달라 튀므로 숨기고, 쪽 사이 겹침은 0.6초. 다른 화면에서 왔으면 어둠이 0.7초에 걷힌다(대표 11-13) */
+@media (prefers-reduced-motion: no-preference) {
+  html.from-about .home-bg img { visibility: hidden; }
+  html.from-about::view-transition-old(root), html.from-about::view-transition-new(root) { animation-duration: 0.6s; }
+  html.from-about .astra { animation: about-back-astra 0.8s cubic-bezier(.25,.8,.45,1) 0.05s both; }
+  html.from-about .astra-letter { animation: astra-breath 1.5s cubic-bezier(.37,0,.63,1) infinite alternate both, about-back-letter 0.48s cubic-bezier(.25,.8,.45,1) both; }
+  html.from-about .astra-letter:nth-child(5) { animation-delay: -12s, 0.13s !important; }
+  html.from-about .astra-letter:nth-child(4) { animation-delay: -12s, 0.175s !important; }
+  html.from-about .astra-letter:nth-child(3) { animation-delay: -12s, 0.22s !important; }
+  html.from-about .astra-letter:nth-child(2) { animation-delay: -12s, 0.265s !important; }
+  html.from-about .astra-letter:nth-child(1) { animation-delay: -12s, 0.31s !important; }
+  html.from-about .home-tag { animation: about-back-tag 0.45s cubic-bezier(.25,.8,.45,1) 0.4s both; }
+  html.from-about-dark body::after { content: ""; position: fixed; inset: 0; z-index: 25; pointer-events: none; background: #0a0a0a; animation: about-back-dark 0.7s ease 0.1s both; }
+}
+@keyframes about-back-astra { from { transform: translateY(-6%) scale(1.06); filter: blur(14px); } }
+@keyframes about-back-letter { from { opacity: 0; } }
+@keyframes about-back-tag { from { opacity: 0; filter: blur(8px); } }
+@keyframes about-back-dark { to { opacity: 0; } }
+.home-veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: linear-gradient(to bottom, rgba(10, 10, 10, 0.5) 0, rgba(10, 10, 10, 0) 170px), linear-gradient(to top, #0a0a0a 0, rgba(10, 10, 10, 0) 34%), radial-gradient(ellipse 70% 60% at 50% 50%, rgba(10, 10, 10, 0.66), rgba(10, 10, 10, 0.4) 100%); }
+/* 손님이 첫 화면 배경을 사진·영상으로 바꿨을 때만(hero-own.js가 html.hero-own을 단다, 작업 지시서 023 덧붙임): 밝은 배경에서도 흰 ASTRA·WE MAKE NEXT가 읽히게
+   홈 덮개를 회사소개 첫 화면 덮개(pages.css .hero-bg::after)와 같은 값으로 짙게 한다(대표 11-27 "짙게 할 거고"). 움직이는 배경일 때는 지금 그대로 */
+html.hero-own .home-bg::after { background: linear-gradient(to bottom, rgba(10, 10, 10, 0.5) 0, rgba(10, 10, 10, 0) 170px), linear-gradient(to top, #0a0a0a 0, rgba(10, 10, 10, 0) 34%), radial-gradient(ellipse 70% 60% at 50% 50%, rgba(10, 10, 10, 0.66), rgba(10, 10, 10, 0.4) 100%); }

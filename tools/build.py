@@ -121,36 +121,38 @@ PROJECTS = [
         "slug": "astra",
         "title": "ASTRA 엔터테인먼트 홈페이지",
         "lines": ["ASTRA", "엔터테인먼트 홈페이지"],
-        "kind": "손님 홈페이지 · 제작 중",
-        "tags": "웹 · 디자인 · 모션",
+        "kind": "손님 홈페이지 · 운영 중",
+        "tags": "웹 · 디자인 · 모션 · 서버",
         "year": "2026.11",
-        "short": "엔터 회사 홈페이지 8쪽, 직접 눌러 보는 움직이는 시안",
-        "summary": "크리에이터 매니지먼트, 개인방송, 브랜드·미디어 제작을 하는 엔터테인먼트 회사의 홈페이지 8쪽을 움직이는 시안으로 만들었습니다. 아래 창은 그림이 아니라 실제 시안이라 직접 스크롤하고 눌러 볼 수 있습니다.",
+        "short": "엔터 회사 홈페이지 8쪽과 손님이 직접 고치는 관리자, astracp.kr에서 운영 중",
+        "summary": "크리에이터 매니지먼트, 개인방송, 브랜드·미디어 제작을 하는 엔터테인먼트 회사의 홈페이지입니다. 2026년 11월 astracp.kr로 공개해 운영하고 있습니다. 아래 창은 그림이 아니라 실제 사이트를 그대로 옮긴 사본이라 직접 스크롤하고 눌러 볼 수 있습니다.",
         "preview": ("astra", "home-pc"),
-        "meta": [("맡은 일", "기획 · 디자인 · 프런트엔드 · 모션 (1인)"), ("시작", "2026년 11월"), ("상태", "움직이는 시안 확인 단계"),
-                 ("들어간 기술", "HTML, CSS, JavaScript · 실제 사이트는 Next.js와 PHP 백엔드"), ("기록", "커밋 280"), ("손님", "엔터테인먼트 회사")],
+        "meta": [("맡은 일", "기획 · 디자인 · 프런트엔드 · 모션 · 백엔드 (1인)"), ("시작", "2026년 11월"), ("상태", "운영 중 (astracp.kr)"),
+                 ("들어간 기술", "Next.js · Cloudflare Workers, D1, R2"), ("기록", "커밋 499"), ("손님", "엔터테인먼트 회사")],
         "cover": None,
         "first": ("live", {}),
         "story": [
             ("의뢰", "크리에이터 매니지먼트, 개인방송, 브랜드·미디어 제작을 하는 엔터테인먼트 회사의 홈페이지입니다. 손님이 보낸 PPT 초안 8장에서 출발했습니다."),
-            ("만든 것", "홈, 회사소개, MCN, 브랜드, 엔터테인먼트, 미디어, 협력사, CONTACT 8쪽입니다. 홈은 ASTRA 글자와 WE MAKE NEXT를 코드로 움직이는 그림 배경 위에 띄우고, MCN 첫 화면은 사무실 사진 한 장에 깊이를 넣어 <strong>카메라가 둘러보듯</strong> 움직입니다. 쪽마다 스크롤에 맞춰 장면이 바뀌고, 휴대폰 화면도 따로 맞췄습니다."),
-            ("진행", "와이어프레임, 디자인 시안, 움직이는 시안 순서로 확인받으며 만들고 있습니다. 실제 사이트는 Next.js로 만든 화면과 전용 PHP 백엔드(관리자, 블로그, 지원 양식, 메일, 통계)를 웹호스팅에 올리는 방식이고, 이 과정을 다음 손님에게도 쓸 수 있게 공통 부품과 검사 도구로 함께 정리하고 있습니다."),
+            ("만든 것", "홈, 회사소개, MCN, 브랜드, 엔터테인먼트, 미디어, 협력사, CONTACT 8쪽입니다. 홈은 ASTRA 글자와 WE MAKE NEXT를 코드로 움직이는 그림 배경 위에 띄우고, MCN 첫 화면은 사무실 사진 한 장에 깊이를 넣어 <strong>카메라가 둘러보듯</strong> 움직입니다. 쪽마다 스크롤에 맞춰 장면이 바뀌고, 휴대폰 화면도 따로 맞췄습니다. 회사소개 오시는 길에는 네이버 지도가 날아들고 역에서 사옥까지 걷는 길을 그립니다."),
+            ("손님이 직접 고치는 관리자", "공개 뒤에도 손님이 직접 바꿀 수 있게 관리자 화면을 붙였습니다. 쪽마다 글·사진·영상, 소속 크리에이터 명단, 조직도, 오시는 길을 화면을 보면서 고치고, 영상은 브라우저에서 줄여 올립니다. 크리에이터 지원서와 비즈니스 문의는 서버가 받아 알림 메일로 보내고, 도메인 만료 30일 전부터 연장 알림 메일도 보냅니다. 관리자 화면 안에 지금 기능에 맞춘 설명서를 넣었습니다."),
+            ("공개", "Cloudflare에 올려 astracp.kr로 공개했고, 옛 주소는 모두 새 주소로 넘깁니다. 사이트맵, 네이버 소유 확인, IndexNow 알림까지 검색 공개 준비를 마쳤습니다. 사진 보관함과 지도 호출에는 상한을 걸어 요금이 갑자기 늘지 않게 했습니다. 이 과정을 다음 손님에게도 쓸 수 있게 공통 부품과 검사 도구로 함께 정리했습니다."),
         ],
         "blocks": [
-            ("flow", {"title": "만드는 순서", "items": [("PPT 초안", "손님이 보낸 8장"), ("와이어프레임", "쪽마다 내용과 순서"), ("디자인 시안", "색, 글꼴, 사진"), ("움직이는 시안", "지금 단계", True), ("실제 사이트", "Next.js + PHP 백엔드")]}),
-            ("gallery", {"title": "쪽마다 첫 화면", "text": "움직이는 시안의 첫 화면을 찍은 것입니다. 실제 움직임은 위 창에서 볼 수 있습니다.", "group": "astra", "items": [
+            ("flow", {"title": "만든 순서", "items": [("PPT 초안", "손님이 보낸 8장"), ("와이어프레임", "쪽마다 내용과 순서"), ("디자인 시안", "색, 글꼴, 사진"), ("실제 사이트", "Next.js + Cloudflare"), ("공개·운영", "astracp.kr", True)]}),
+            ("gallery", {"title": "쪽마다 첫 화면", "text": "실제 사이트의 첫 화면을 찍은 것입니다. 실제 움직임은 위 창에서 볼 수 있습니다.", "group": "astra", "items": [
                 ("home-pc", "홈. 흑백 그림 배경 위에 ASTRA 글자가 떠오릅니다.", "w8"),
                 ("home-mobile", "홈 휴대폰 화면.", "w4", True),
+                ("about-pc", "회사소개.", "w6"),
                 ("mcn-pc", "MCN. 사무실 사진 한 장에 깊이를 넣어 카메라가 둘러보듯 움직입니다.", "w6"),
-                ("brand-pc", "브랜드. 큰 글자와 모델 사진, 흐르는 분야 이름.", "w6"),
+                ("brand-pc", "브랜드. 큰 글자와 제품 사진, 흐르는 분야 이름.", "w6"),
                 ("entertainment-pc", "엔터테인먼트.", "w6"),
                 ("media-pc", "미디어.", "w6"),
                 ("partners-pc", "협력사.", "w6"),
-                ("contact-pc", "크리에이터 지원 양식. 시안이라 실제로 접수되지는 않습니다.", "w6"),
+                ("contact-pc", "크리에이터 지원 양식. 포트폴리오 사본에서는 접수되지 않습니다.", "w6"),
             ]}),
         ],
-        "notice": "2026년 11월 11일 시안 판입니다. 지원·문의 양식은 화면만 있고 실제로 접수되지 않습니다. 배경 그림 일부는 AI로 만들었습니다.",
-        "links": [("시안 새 창으로 열기", "../works/astra/motion/home.html")],
+        "notice": "2026년 11월 27일 판을 옮긴 사본입니다. 사본에서는 지원·문의 양식이 접수되지 않고 네이버 지도를 불러오지 않습니다. 배경 그림 일부는 AI로 만들었습니다.",
+        "links": [("실제 사이트 astracp.kr", "https://astracp.kr/"), ("사본 새 창으로 열기", "../works/astra/")],
     },
     {
         "slug": "cctv",
@@ -708,20 +710,23 @@ def b_clips(p, d, rel):
     return f'<section class="block">{block_head(d)}<div class="clips">{cs}</div></section>'
 
 
-ASTRA_PAGES = [("홈", "motion/home.html"), ("회사소개", "motion/about.html"), ("MCN", "motion/mcn.html"), ("브랜드", "brand/brand-v3.html"),
-               ("엔터테인먼트", "motion/entertainment.html"), ("미디어", "motion/media.html"), ("협력사", "motion/partners.html"), ("CONTACT", "motion/contact.html")]
+ASTRA_PAGES = [("홈", ""), ("회사소개", "about/"), ("MCN", "mcn/"), ("브랜드", "brand/"),
+               ("엔터테인먼트", "entertainment/"), ("미디어", "media/"), ("협력사", "partners/"), ("CONTACT", "contact/")]
 
 
 def live_browser(rel, shield=True):
     base = f"{rel}works/astra/"
     tabs = "".join(f'<button type="button" data-page="{base}{path}" aria-pressed="{"true" if i == 0 else "false"}">{e(name)}</button>' for i, (name, path) in enumerate(ASTRA_PAGES))
-    sh = '<button class="live-shield" type="button" data-cursor="조작" aria-label="시안 안에서 직접 조작하기"><span>눌러서 직접 조작</span></button>' if shield else ""
-    return (f'<div class="browser" data-live="{base}motion/home.html" data-host="astra-ent · " data-reveal>'
-            f'<div class="browser-bar"><span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="browser-url">astra-ent · home.html</span>'
+    # 마우스: 창 안에서 바로 조작 / 손가락: 누르면 전체 화면으로 열어 포트폴리오 스크롤과 섞이지 않게
+    # shield=False면 마우스로는 창 안에서 바로 조작하고, 손가락 기기에만 덮개(전체 화면 단추)를 둔다
+    sh = (f'<button class="live-shield{"" if shield else " touch-only"}" type="button" data-cursor="조작" aria-label="사이트 직접 조작하기">'
+          '<span class="for-mouse">눌러서 직접 조작</span><span class="for-touch">전체 화면으로 보기</span></button>')
+    return (f'<div class="browser" data-live="{base}" data-base="{base}" data-host="astracp.kr/" data-title="ASTRA 홈페이지 사본" data-reveal>'
+            f'<div class="browser-bar"><span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="browser-url">astracp.kr/</span>'
             f'<span class="seg browser-tools" role="group" aria-label="화면 크기"><button type="button" data-device="pc" aria-pressed="true">PC</button><button type="button" data-device="mobile" aria-pressed="false">휴대폰</button></span></div>'
-            f'<div class="live-frame">{sh}<iframe title="ASTRA 움직이는 시안" loading="lazy"></iframe>'
-            f'<div class="live-cover" style="background-image:url({rel}assets/img/astra/home-pc.webp)"><span>시안 불러오는 중</span></div></div>'
-            f'<div class="page-tabs" role="group" aria-label="시안 쪽 고르기">{tabs}</div></div>')
+            f'<div class="live-frame">{sh}<iframe title="ASTRA 홈페이지 사본" loading="lazy"></iframe>'
+            f'<div class="live-cover" style="background-image:url({rel}assets/img/astra/home-pc.webp)"><span>사이트 불러오는 중</span></div></div>'
+            f'<div class="page-tabs" role="group" aria-label="쪽 고르기">{tabs}</div></div>')
 
 
 HOME_PAGES = [("home", "홈", "/"), ("about", "회사 소개", "/about.html"), ("services", "서비스", "/services.html"), ("autoled", "제품 AutoLed", "/autoled.html"),
@@ -743,7 +748,7 @@ def b_scroller(p, d, rel):
 
 def b_live(p, d, rel):
     return (f'<section class="block" style="margin-top:clamp(40px,5vw,72px)">{live_browser(rel, shield=False)}'
-            f'<p class="live-note">그림이 아니라 실제 시안입니다. 창 안에서 스크롤하고, 위 메뉴나 아래 쪽 이름을 눌러 옮겨 다닐 수 있습니다. 휴대폰 버튼을 누르면 휴대폰 화면으로 바뀝니다.</p></section>')
+            f'<p class="live-note">그림이 아니라 실제 사이트를 옮긴 사본입니다. PC에서는 창 안에서 스크롤하고 위 메뉴나 아래 쪽 이름을 눌러 옮겨 다닐 수 있고, 휴대폰 버튼을 누르면 휴대폰 화면으로 바뀝니다. 휴대폰에서는 “전체 화면으로 보기”를 누르면 크게 열리고, 닫기를 누르면 이 자리로 돌아옵니다.</p></section>')
 
 
 def b_video(p, d, rel):
@@ -867,7 +872,7 @@ def home():
                ("2021.07", "MCN 회사 콘텐츠기획팀 팀장. 팀원 5명과 크리에이터 20명 관리. 2021.10까지 방송 기술 회사와 겸직. 재직하는 동안 OBS·레졸룸 자동 전환 프로그램을 만들고, ChatGPT가 나온 뒤에는 GPT와 Python으로 정산, 계산서 확인, 크리에이터 랭킹·동향 확인을 자동화함(정산 5시간 → 3분, 계산서·랭킹 확인 1시간 → 30초)"),
                ("2025.09", "오닉소프트 시작. 2025.11까지 MCN 회사와 겸직"), ("2025.10", "AutoLed 개발 시작"), ("2026.06", "PDF2Obsidian 공개"), ("2026.08", "로그인 서버 운영, AutoLed 정식 배포, 회사 홈페이지"),
                ("2026.09", "모션그래픽 작업실, 유튜브 채널 시작, 납품 업체 엑셀 장부 자동화"), ("2026.10", "후원 데이터 집계 서버, 엔터 정산, CCTV 관제, 거래장부 프로그램"),
-               ("2026.11", "AutoLed 2.1.0, 엔터 회사 홈페이지 ASTRA 제작, 바이럴 마케팅 AI 에이전트")]
+               ("2026.11", "AutoLed 2.1.0, 엔터 회사 홈페이지 ASTRA 제작·공개, 바이럴 마케팅 AI 에이전트")]
     by = {p["slug"]: p for p in PROJECTS}
     short = {"autoled": "AutoLed", "cctv": "CCTV 관제", "bighand": "후원 집계 서버", "mcn-automation": "MCN 정산 자동화", "enter-payroll": "엔터 주간 정산", "ledger": "납품 거래장부",
              "pdf2obsidian": "PDF2Obsidian", "onicsoft-homepage": "회사 홈페이지", "astra": "ASTRA 손님 홈페이지", "login-server": "로그인 서버",
