@@ -14,7 +14,7 @@ import build as B
 e = html.escape
 OUT_IMG = os.path.join(B.ROOT, "assets", "print")
 SITE = "https://chokyusong.github.io/"
-NO_IMG = {"bighand", "aios"}  # 화면을 공개하지 않는 작업
+NO_IMG = {"bighand"}  # 화면을 공개하지 않는 작업
 
 
 def strip(s):
@@ -43,6 +43,12 @@ def images(p):
     slug = p["slug"]
     if slug in NO_IMG:
         return []
+    if slug in ("aios", "ecosystem"):
+        i = 0 if slug == "aios" else 1
+        shots = [(thumb(slug, p["preview"][1]), B.featured.captions[i], True)]
+        if slug == "aios":
+            shots.append((B.featured.SESSION_IMAGE, B.featured.SESSION_CAPTION, True))
+        return shots
     picks = []
     if p.get("cover"):
         picks.append((p["cover"][1], p["cover"][2]))
@@ -54,7 +60,7 @@ def images(p):
         elif kind == "compare":
             picks += [(d["before"], d["lb"] + " 화면"), (d["after"], d["la"] + " 화면")]
         elif kind == "clips":
-            return [(f'{B.CLIPS}{cid}.jpg', f"{name} · {cat}", False) for cid, name, cat in d["items"][:4]]
+            return [(f'assets/img/print/{cid}.jpg', f"{name} · {cat}", False) for cid, name, cat in d["items"][:4]]
     if slug == "autoled":
         picks = [("ui-timeline", p["cover"][2]), ("ui-overview", "관리센터 개요. 준비 단계와 장비별 연결 상태"), ("mgmt-mapping", "후원 연출 표. 후원 개수마다 실행할 칼럼과 장면. 예시 매핑"), ("ui-settings", "설정. 연출 끝 여유, 최소 코인, 잠금 같은 방송 규칙")]
     if slug == "onicsoft-homepage":
@@ -111,8 +117,10 @@ def project(i, p):
     pts_html = "".join(f"<li>{e(t)}</li>" for t in pts)
     pts_html = f'<ul class="pts">{pts_html}</ul>' if pts else ""
     ims = images(p)
+    summary = p["summary"] + (" " + B.featured.ORIGIN if p["slug"] == "aios" else "")
     figs = "".join(f'<figure class="{"tall" if tall else ""}"><img src="{src}" alt="{e(cap)}"><figcaption>{e(strip(cap))}</figcaption></figure>' for src, cap, tall in ims)
-    figs = f'<div class="figs n{len(ims)}">{figs}</div>' if ims else ""
+    layout = " with-widget" if p["slug"] == "aios" else ""
+    figs = f'<div class="figs n{len(ims)}{layout}">{figs}</div>' if ims else ""
     vids = "".join(f'<li>{e(t)} — youtu.be/{v}</li>' for v, t in videos(p))
     vids = f'<div class="vids"><h4>영상</h4><ul>{vids}</ul></div>' if vids else ""
     links = "".join(f'<li>{e(t)} — {e(u.replace("https://", ""))}</li>' for t, u in p.get("links", []))
@@ -121,7 +129,7 @@ def project(i, p):
     return f"""<section class="proj">
   <header><span class="n">{i + 1:02d} / {B.N:02d} · {e(B.CAT_NAME[B.CAT_OF[p["slug"]]])}</span><span class="kind">{e(p["kind"])}</span></header>
   <h2>{e(p["title"])}</h2>
-  <p class="sum">{e(p["summary"])}</p>
+  <p class="sum">{e(summary)}</p>
   <dl class="meta">{meta}</dl>
   <div class="story">{story}</div>
   {nums_html}{figs}{pts_html}{vids}
@@ -143,8 +151,8 @@ def main(projects):
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>조규송 · AI Builder 포트폴리오 (인쇄판)</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+@font-face {{font-family:"Pretendard Variable"; src:url("assets/fonts/pretendard.woff2"); font-weight:100 900}}
 @page {{ size: A4; margin: 14mm 14mm 16mm; }}
 :root {{ --ink:#111418; --sub:#4a525c; --mute:#7b848f; --line:#dfe3e8; --acc:#0f8a99; --soft:#f3f6f8; }}
 * {{ box-sizing:border-box; }}
@@ -211,12 +219,15 @@ h3 {{ font-size:10.5pt; margin-bottom:2.5mm; padding-bottom:1.5mm; border-bottom
 .links {{ list-style:none; padding:2mm 0 0; margin:0; border-top:.5pt solid var(--line); color:var(--sub); font-size:8.5pt; }}
 .notice {{ color:var(--mute); font-size:8pt; margin:2mm 0 0; }}
 @media screen {{ body {{ background:#e9edf0; }} .cover,.toc,.proj {{ background:#fff; width:210mm; margin:8mm auto; padding:14mm; min-height:297mm; }} }}
+.toc li{{padding:0.75mm 0}}.toc li.cat{{padding:1.5mm 0 .5mm}}.toc .fields{{gap:2mm 6mm;margin-bottom:4mm}}.cover{{min-height:256mm}} .proj,.toc,.cover{{max-width:199mm;margin:auto}}.proj:nth-of-type(3){{font-size:8.3pt}}.proj:nth-of-type(3) .story p{{font-size:8.1pt;line-height:1.38}}.proj:nth-of-type(3) .story{{gap:3.2mm}}.proj:nth-of-type(3) .figs img{{aspect-ratio:2.35;object-fit:contain}}.proj:nth-of-type(3) .figs,.proj:nth-of-type(3) .pts,.proj:nth-of-type(3) .meta{{margin-bottom:2mm}}.cover,.toc{{font-size:9.7pt}}.proj:nth-of-type(1) .figs,.proj:nth-of-type(2) .figs{{margin-bottom:1.5mm}}.proj:nth-of-type(1) .story,.proj:nth-of-type(2) .story{{margin-bottom:2mm}} .wrap{{max-width:100%}}
+.figs.with-widget {{grid-template-columns: minmax(0,2.15fr) minmax(0,1fr);}}
+.figs.with-widget img {{aspect-ratio:auto;height:82mm;object-position:center;}}
 </style></head>
 <body>
 <section class="cover"><div class="wrap">
   <p class="eyebrow">조규송 (CHO KYUSONG) · {html.escape(B.ROLE)}</p>
-  <h1>AI로 필요한 것을<br>만들고, 팔고,<br><em>직접 운영</em>합니다.</h1>
-  <p class="lead">기획, 디자인, 개발, 배포, 운영까지 AI와 함께 맡는 AI&nbsp;Builder입니다. 방송 자동화 제품 AutoLed를 만들어 유료 고객 약 15명에게 팔고, 회사 업무를 줄이는 자동화 프로그램과 서버를 직접 만들고 운영합니다. 코드는 AI 코딩 도구와 함께 쓰고, 무엇을 만들고 언제 내보낼지는 제가 정합니다.</p>
+  <h1>AIOS와<br>ONIC 생태계를<br><em>만들었습니다</em>.</h1>
+  <p class="lead">{B.featured.lead}</p>
   <div class="stats">
     <div><b>약 15명</b><span>AutoLed 유료 고객 · 2.1.0 판매 중</span></div>
     <div><b>6년</b><span>방송·MCN 현장부터 제품 개발까지</span></div>
@@ -248,7 +259,7 @@ h3 {{ font-size:10.5pt; margin-bottom:2.5mm; padding-bottom:1.5mm; border-bottom
     <div><b>AI와 나눠서 만듭니다</b><p>코드는 Claude Code, Codex 같은 AI 코딩 도구와 함께 씁니다. 무엇을 만들지, 공개할지, 언제 내보낼지는 제가 정합니다.</p></div>
     <div><b>테스트로 확인하고 내보냅니다</b><p>자동 테스트를 먼저 통과시키고, 실제 OBS나 실제 서버에서 한 번 더 확인한 뒤 배포합니다.</p></div>
     <div><b>만든 뒤에도 운영합니다</b><p>서버가 멈추면 다시 켜지고 알림이 오게 둡니다. 백업은 암호화해 매일 받고 매달 복원 연습을 자동으로 돌립니다.</p></div>
-    <div><b>공개 범위를 나눕니다</b><p>제품 소스와 핵심 로직은 비공개로 둡니다. 화면은 모두 예시 데이터로 찍었습니다.</p></div>
+    <div><b>공개 범위를 나눕니다</b><p>제품 소스와 핵심 로직은 비공개로 둡니다. 민감한 자료는 가리거나 예시로 바꿨습니다.</p></div>
   </div>
   <div class="contact">
     <div><span>웹 포트폴리오 · 이력서</span>chokyusong.github.io</div>

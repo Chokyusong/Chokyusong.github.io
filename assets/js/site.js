@@ -3,6 +3,7 @@
 (function () {
   "use strict";
   var root = document.documentElement;
+  var english = root.lang === "en";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var G = window.gsap, ST = window.ScrollTrigger;
@@ -317,7 +318,7 @@
       if (lab && steps[i]) lab.textContent = steps[i].getAttribute("data-label") || "";
     };
     set(0);
-    if (!ST) return;
+    if (!anim) { sec.classList.add("no-scroll-effects"); return; }
     var mm = window.matchMedia("(min-width: 1024px)");
     ST.create({
       trigger: sec, start: "top top", end: "bottom bottom",
@@ -368,7 +369,7 @@
       full.className = "live-full";
       full.setAttribute("role", "dialog"); full.setAttribute("aria-modal", "true");
       full.setAttribute("aria-label", box.getAttribute("data-title") || "사이트 전체 화면");
-      full.innerHTML = '<div class="live-full-bar"><span></span><button type="button">닫기</button></div><iframe></iframe>';
+      full.innerHTML = '<div class="live-full-bar"><span></span><button type="button">' + (english ? "Close" : "닫기") + '</button></div><iframe></iframe>';
       $("span", full).textContent = shown();
       var f = $("iframe", full);
       f.title = box.getAttribute("data-title") || "사이트";
@@ -535,8 +536,8 @@
     lb.className = "lb";
     lb.setAttribute("role", "dialog");
     lb.setAttribute("aria-modal", "true");
-    lb.setAttribute("aria-label", "사진 크게 보기");
-    lb.innerHTML = '<div class="lb-stage"><img alt=""><button class="lb-prev" aria-label="이전 사진"><i class="ph ph-arrow-left"></i></button><button class="lb-next" aria-label="다음 사진"><i class="ph ph-arrow-right"></i></button><button class="lb-x" aria-label="닫기"><i class="ph ph-x"></i></button></div><div class="lb-cap"><p></p><span></span></div>';
+    lb.setAttribute("aria-label", english ? "Image viewer" : "사진 크게 보기");
+    lb.innerHTML = '<div class="lb-stage"><img alt=""><button class="lb-prev" aria-label="' + (english ? "Previous image" : "이전 사진") + '">←</button><button class="lb-next" aria-label="' + (english ? "Next image" : "다음 사진") + '">→</button><button class="lb-x" aria-label="' + (english ? "Close" : "닫기") + '">×</button></div><div class="lb-cap"><p></p><span></span></div>';
     document.body.appendChild(lb);
     $(".lb-x", lb).addEventListener("click", closeLb);
     $(".lb-prev", lb).addEventListener("click", function () { showLb(lbIdx - 1); });
@@ -571,7 +572,14 @@
     lb.classList.remove("open");
     document.body.classList.remove("lb-open");
     if (lenis) lenis.start();
-    if (lbLast) lbLast.focus();
+    if (lbLast) {
+      const deck = lbLast.closest("[data-deck]");
+      if (deck) {
+        deck.querySelectorAll(".deck-tabs button")[lbIdx].click();
+        lbLast = lbItems[lbIdx];
+      }
+      lbLast.focus({preventScroll:true});
+    }
   }
   $$("[data-lb]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -656,7 +664,7 @@
           var img = $("img", box);
           img.style.transitionDuration = "0s"; img.style.transform = "";
           img.src = box.getAttribute("data-base") + key + "-" + box.getAttribute("data-kind") + ".webp";
-          img.alt = b.getAttribute("data-alt") + (box.getAttribute("data-kind") === "pc" ? " PC 화면" : " 휴대폰 화면");
+          img.alt = b.getAttribute("data-alt") + (box.getAttribute("data-kind") === "pc" ? (english ? " · Desktop" : " PC 화면") : (english ? " · Mobile" : " 휴대폰 화면"));
         });
         var u = $(".browser-url", wrap);
         if (u) u.textContent = b.getAttribute("data-url");
@@ -693,3 +701,86 @@
     window.addEventListener("load", function () { ST.refresh(); });
   }
 })();
+
+// One active screen or tool per viewer. All descriptions remain readable without JS.
+document.querySelectorAll("[data-deck]").forEach(function (deck) {
+  const tabs = Array.from(deck.querySelectorAll(".deck-tabs button"));
+  const slides = deck.querySelector(".slides");
+  const actions = deck.querySelector(".deck-actions");
+  let active = 0;
+  function show(index) {
+    active = (index + tabs.length) % tabs.length;
+    tabs.forEach(function (tab, i) {
+      tab.setAttribute("aria-pressed", String(i === active));
+      slides.children[i].hidden = i !== active;
+    });
+    const count = String(tabs.length).padStart(2, "0");
+    const current = String(active + 1).padStart(2, "0");
+    const counter = actions ? actions.querySelector("span") : deck.querySelector(".roles .idx");
+    counter.textContent = current + " / " + count;
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () { show(i); });
+  });
+  deck.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (document.querySelector(".lb.open")) return;
+    e.preventDefault();
+    show(active + (e.key === "ArrowRight" ? 1 : -1));
+    tabs[active].focus({preventScroll: true});
+  });
+  if (actions) {
+    actions.firstElementChild.onclick = function () { show(active - 1); };
+    actions.lastElementChild.onclick = function () { show(active + 1); };
+    let x, y;
+    slides.addEventListener("touchstart", function (e) {
+      x = e.touches[0].clientX;
+      y = e.touches[0].clientY;
+    }, {passive: true});
+    slides.addEventListener("touchend", function (e) {
+      const dx = e.changedTouches[0].clientX - x;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - y))
+        show(active + (dx < 0 ? 1 : -1));
+    }, {passive: true});
+  }
+  show(0);
+  deck.classList.add("ready");
+});
+
+
+// Interactive portfolio example with fictional sessions only.
+document.querySelectorAll("[data-sessions]").forEach(function (demo) {
+  const panel = demo.querySelector(".session-panel");
+  const toggle = demo.querySelector("[data-toggle-list]");
+  const filters = Array.from(demo.querySelectorAll(".session-filters button"));
+  function select(active) {
+    filters.forEach(function (button) {
+      const list = document.getElementById(button.getAttribute("aria-controls"));
+      list.hidden = button !== active;
+      button.setAttribute("aria-pressed", String(button === active));
+    });
+  }
+  function openPanel(open) {
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    const target = open ? filters.find(b => b.getAttribute("aria-pressed") === "true") : toggle;
+    target.focus({preventScroll:true});
+  }
+  filters.forEach(button => button.addEventListener("click", () => select(button)));
+  demo.querySelectorAll("details").forEach(function (item) {
+    item.addEventListener("toggle", function () {
+      if (!item.open) return;
+      const list = item.parentElement;
+      const box = list.getBoundingClientRect();
+      const row = item.getBoundingClientRect();
+      if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom;
+      else if (row.top < box.top) list.scrollTop += row.top - box.top;
+    });
+  });
+  select(filters[0]);
+  demo.querySelector("[data-close-list]").addEventListener("click", () => openPanel(false));
+  toggle.addEventListener("click", () => openPanel(panel.hidden));
+  demo.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !panel.hidden) openPanel(false);
+  });
+});

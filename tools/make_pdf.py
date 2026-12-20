@@ -21,23 +21,44 @@ def foot(label):
             '<span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>')
 
 
-def render(src, out, label):
-    with sync_playwright() as p:
-        b = p.chromium.launch(headless=True, channel="chrome")
-        page = b.new_page()
-        page.goto(pathlib.Path(src).resolve().as_uri(), wait_until="networkidle")
-        page.evaluate("document.fonts.ready")
-        page.wait_for_timeout(800)
-        page.emulate_media(media="print")
-        page.pdf(path=str(out), format="A4", print_background=True, prefer_css_page_size=True,
-                 display_header_footer=True, header_template="<span></span>", footer_template=foot(label))
-        b.close()
+def render_sessions(browser):
+    """Print the same fictional desktop demo that appears in the HTML case study."""
+    page = browser.new_page(viewport={"width": 1440, "height": 960}, device_scale_factor=2, reduced_motion="reduce")
+    page.route("https://**/*", lambda route: route.abort())
+    page.goto((ROOT / "work/aios.html").as_uri(), wait_until="load")
+    page.evaluate("document.fonts.ready")
+    demo = page.locator("[data-sessions]")
+    demo.evaluate("el => { el.style.width = '462px'; el.style.justifySelf = 'center' }")
+    demo.screenshot(path=str(ROOT / "assets/img/aios/session-status.png"), animations="disabled")
+    page.close()
+
+
+def render(browser, src, out, label):
+    if pathlib.Path(src).name == "print.html":
+        render_sessions(browser)
+    page = browser.new_page()
+    page.goto(pathlib.Path(src).resolve().as_uri(), wait_until="networkidle")
+    page.emulate_media(media="print")
+    page.evaluate("document.fonts.ready")
+    # Keep the local checkout path out of the shareable resumes.
+    page.evaluate("""() => {
+      for (const link of document.querySelectorAll('a[href^="work/"]')) {
+        link.href = new URL(link.getAttribute("href"), "https://chokyusong.github.io/").href;
+      }
+    }""")
+    if page.evaluate("Array.from(document.images).some(img => !img.naturalWidth)"):
+        raise ValueError(f"Missing image in {src}")
+    page.pdf(path=str(out), scale=0.9 if pathlib.Path(src).name == "print.html" else 1,
+             format="A4", print_background=True, prefer_css_page_size=True,
+             display_header_footer=True, header_template="<span></span>", footer_template=foot(label))
+    page.close()
     print(pathlib.Path(out).name, round(os.path.getsize(out) / 1024 / 1024, 2), "MB")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4:  # 다른 파일을 찍을 때: 원본 html, 내보낼 pdf, 바닥글
-        render(sys.argv[1], sys.argv[2], sys.argv[3])
-    else:
-        for name, out, label in JOBS:
-            render(ROOT / name, out, label)
+    jobs = [sys.argv[1:]] if len(sys.argv) == 4 else [(ROOT / name, out, label) for name, out, label in JOBS]
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, channel="chrome")
+        for job in jobs:
+            render(browser, *job)
+        browser.close()
