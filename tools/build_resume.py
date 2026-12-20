@@ -21,7 +21,7 @@ RESUME = {
                  ("포트폴리오", "chokyusong.github.io", "https://chokyusong.github.io/"),
                  ("회사", "onicsoft.co.kr", "https://onicsoft.co.kr/")],
     "summary": [
-        "AI 코딩 에이전트로 아이디어를 실제로 작동하는 서비스로 만들고, 판매하고, 운영하는 AI 서비스 기획·업무 자동화 전문가입니다.",
+        "오닉소프트에서 AI 기업 운영 플랫폼 AIOS를 기획하고 개발했습니다. 부서와 AI 직원을 구성해 여러 프로젝트를 운영하고 업무 지시부터 검수, 승인, 결과 보고까지 관리합니다.",
         "MCN 콘텐츠기획팀 팀장으로 4년 넘게 팀원 5명과 크리에이터 20명을 관리하면서, GPT와 Python으로 정산·계산서 확인 같은 회사 업무를 직접 자동화했습니다. 2025년 9월 오닉소프트를 세워 방송 자동화 제품 AutoLed를 유료 고객 약 15명에게 팔고 운영하고 있습니다.",
     ],
     "numbers": [("6년 2개월", "경력"), ("약 15명", "AutoLed 유료 고객"), ("5시간 → 3분", "MCN 정산 자동화"), ("22초 → 0.25초", "대시보드 첫 화면 개선"), ("47 / 48주", "엔터 정산 프로그램 검증")],
@@ -46,6 +46,14 @@ RESUME = {
             "period": "2025.09 – 재직 중",
             "desc": "AI 기반 소프트웨어·업무 자동화 솔루션을 기획하고 만들어 판매·운영합니다.",
             "projects": [
+                {'title': 'AIOS · AI 기업 운영 플랫폼',
+                 'period': '자체 개발',
+                 'did': ['부서·AI 직원·프로젝트·업무를 연결하고 가상 사무실에서 담당자와 진행 상황을 확인하도록 설계',
+                         '대표가 승인한 계획에 따라 업무를 나눠 실행하고 선행 업무와 대기 이유를 표시'],
+                 'got': ['검수자가 문제를 담당 AI에 돌려보내고 수정 결과를 다시 확인하는 절차 구현',
+                         'ONIC Dev와 연동해 코드 변경의 검사와 병합 상태를 확인하고 대표의 판단이 필요한 일과 결과를 보고'],
+                 'tech': 'Python, FastAPI, SQLite, React, TypeScript, Tauri',
+                 'link': 'work/aios.html'},
                 {"title": "방송 자동화 솔루션 AutoLed 개발 · 상용화", "period": "2025.10 –", "link": "work/autoled.html",
                  "did": ["방송 현장 요구사항을 분석해 제품 기능을 기획하고, 기능 우선순위와 기존 기능 호환성을 판단",
                          "AI 코딩 에이전트의 작업 범위와 검증 조건을 정하고, 테스트 결과와 실제 방송 장비 연동을 확인해 배포 결정",
@@ -170,7 +178,7 @@ def render(r, base="", private=False):
     built = "".join(f"<span>{e(t)}</span>" for t in r.get("built", []))
     avail = f'<p class="avail">{e(r["availability"])}</p>' if r.get("availability") else ""
     robots = '<meta name="robots" content="noindex">'
-    bar = "" if private else (f'<div class="bar"><a href="{base}index.html">{L["back"]}</a><span>'
+    bar = "" if private else (f'<div class="bar"><a href="{base}index{"-en" if L["lang"] == "en" else ""}.html">{L["back"]}</a><span>'
                               f'<a class="alt" href="{base}{L["other_href"]}">{L["other"]}</a>'
                               f'<a class="dl" href="{base}{L["pdf_href"]}">{L["pdf"]}</a></span></div>')
     return f"""<!doctype html>
@@ -179,8 +187,9 @@ def render(r, base="", private=False):
 <title>{e(r["name"])} {L["doc"]} · AI Builder</title>
 <meta name="description" content="{e(r["name"])} {L["doc"]}. {e(r["title"])}.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2307090b'/%3E%3Crect x='4' y='4' width='3' height='3' fill='%2345c6d6'/%3E%3Crect x='9' y='4' width='3' height='3' fill='%2345c6d6'/%3E%3Crect x='4' y='9' width='3' height='3' fill='%2345c6d6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+@font-face {{font-family:"Pretendard Variable"; src:url("{base}assets/fonts/pretendard.woff2"); font-weight:100 900}}
+@media print {{h2,h3,header,.jdesc{{break-after:avoid}}li{{break-inside:avoid}}}}
 @page {{ size:A4; margin:13mm 14mm 15mm; }}
 :root {{ --ink:#111418; --sub:#454d57; --mute:#7b848f; --line:#dfe3e8; --acc:#0f8a99; --soft:#f2f6f7; }}
 * {{ box-sizing:border-box; }}

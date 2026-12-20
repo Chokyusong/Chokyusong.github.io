@@ -4,7 +4,7 @@ GitHub Pages로 올린 개인 포트폴리오 사이트. 방문자에게는 빌�
 
 ## 구조
 
-- `index.html` 첫 화면, `work/<slug>.html` 작업 상세(작업마다 하나), `print.html` 인쇄판(검색 제외)
+- `index.html` 첫 화면, `work/<slug>.html` 작업 상세, `-en.html` 영문판, `print.html` 인쇄판(검색 제외)
 - `assets/css/site.css`, `assets/js/site.js` 디자인과 움직임(GSAP, ScrollTrigger, Lenis)
 - `assets/img/<slug>/` 작업별 실제 화면(webp), `assets/print/` 인쇄판용 작은 그림
 - `assets/cho-kyusong-portfolio.pdf` 인쇄판을 찍은 PDF
@@ -12,6 +12,8 @@ GitHub Pages로 올린 개인 포트폴리오 사이트. 방문자에게는 빌�
 - `tools/build.py` 글과 그림 목록(PROJECTS) → 페이지, `tools/build_print.py` 인쇄판, `tools/build_resume.py` 이력서(한글), `tools/resume_en.py` 영문 이력서 자료(같은 틀), `tools/make_pdf.py` PDF 세 개(포트폴리오·이력서·영문 이력서)
 
 ## 고치는 법
+
+HTML 생성에는 Python 3, Pillow, lxml이 필요하다. PDF는 Playwright와 Chrome으로 만든다. AIOS와 ONIC 생태계의 본문과 화면 설명은 tools/featured.py에서 관리한다. 영문은 tools/en.json에서 원문과 번역을 함께 수정한다. 번역이 빠지면 빌드에 누락된 문장이 나온다. 앱 캡처는 원래 화면을 유지하고 영문 설명만 따로 붙인다.
 
 ```bash
 py -3 tools/build.py
@@ -21,7 +23,7 @@ py -3 tools/build.py
 py -3 tools/make_pdf.py
 ```
 
-글은 `tools/build.py`의 PROJECTS를 고치고 다시 만든다. 만든 HTML을 직접 고치지 않는다. 작업 분류(프로그램·업무 자동화·홈페이지·서버·모션그래픽)와 순서는 같은 파일의 CATS 한 곳에서 정한다(첫 화면 카드, 작업 목록 탭, PDF 목차가 같이 바뀐다).
+글은 `tools/build.py`의 PROJECTS를 고치고 다시 만든다. 만든 HTML을 직접 고치지 않는다. 작업 분류(AI 시스템·프로그램·업무 자동화·홈페이지·서버·모션그래픽)와 순서는 같은 파일의 CATS 한 곳에서 정한다(첫 화면 카드, 작업 목록 탭, PDF 목차가 같이 바뀐다).
 
 ## 지금 상태
 

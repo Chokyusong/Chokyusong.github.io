@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livestream donation analytics — Cho Kyusong</title>
+<meta name="description" content="A service that collects and aggregates donations across hundreds of live channels in real time.">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#07090b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%277%27%20fill=%27%2307090b%27/%3E%3Cg%20fill=%27%2345c6d6%27%3E%3Crect%20x=%277%27%20y=%277%27%20width=%275%27%20height=%275%27/%3E%3Crect%20x=%2720%27%20y=%277%27%20width=%275%27%20height=%275%27/%3E%3Crect%20x=%2713.5%27%20y=%2713.5%27%20width=%275%27%20height=%275%27/%3E%3Crect%20x=%277%27%20y=%2720%27%20width=%275%27%20height=%275%27/%3E%3Crect%20x=%2720%27%20y=%2720%27%20width=%275%27%20height=%275%27/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Livestream donation analytics — Cho Kyusong">
+<meta property="og:description" content="A service that collects and aggregates donations across hundreds of live channels in real time.">
+<meta property="og:image" content="https://chokyusong.github.io/assets/img/autoled/ui-overview.webp">
+<script>(function(d){var r=d.documentElement;if(!window.matchMedia||!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('anim');try{if(sessionStorage.getItem('pt')){r.classList.add('page-enter');sessionStorage.removeItem('pt')}}catch(e){}setTimeout(function(){if(!r.classList.contains('anim-ready'))r.classList.remove('anim','page-enter')},4000)}})(document)</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=e5ed2dff">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<header class="nav"><div class="wrap nav-in">
+  <a class="brand" href="../index-en.html" aria-label="Cho Kyusong portfolio home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Cho Kyusong <small>CHO KYUSONG</small></a>
+  <a class="lang-switch" href="bighand.html" hreflang="ko" aria-label="한국어">KO</a>
+  <nav class="nav-links" aria-label="Main navigation"><a href="../index-en.html#works">Work</a><a href="../index-en.html#about">About</a><a class="nav-keep" href="../resume-en.html">Résumé</a><a class="nav-keep" href="../assets/cho-kyusong-portfolio.pdf">PDF (KO)</a><a class="nav-cta" href="../index-en.html#contact">Contact</a></nav>
+</div></header>
+<main id="main">
+<section class="case-hero wrap">
+  <a class="back" href="../index-en.html#works"><i class="ph ph-arrow-left" aria-hidden="true"></i>All work</a>
+  <div class="case-top" data-reveal="fade"><span class="eyebrow">Data collection · Private repository</span><span class="idx">11 / 14</span></div>
+  <h1 class="case-title" data-lines=""><span class="line-mask"><span>Livestream donation</span></span><span class="line-mask"><span>analytics</span></span></h1>
+  <p class="case-sum" data-reveal="">A service that collects and aggregates donations across hundreds of live channels in real time.</p>
+  <dl class="meta" style="--cols:4" data-reveal=""><div><dt>My role</dt><dd>Planning, development and operations · Solo</dd></div><div><dt>Started</dt><dd>October 2026</dd></div><div><dt>Technology</dt><dd>Python, Linux, systemd, GitHub Actions</dd></div><div><dt>Project record</dt><dd>67 commits · 84 automated tests</dd></div></dl>
+  <section class="block"><div class="block-head" data-reveal=""><h2 class="h-2">Load test with 13.5 million records</h2><p>I generated three months of data to isolate bottlenecks. Shorter bars indicate faster responses.</p></div><div class="perf"><div class="perf-row" data-reveal=""><h4>Dashboard load</h4><div class="perf-bars"><div class="perf-bar"><span>Before</span><i><b style="--w:100%"></b></i><em>22 s</em></div><div class="perf-bar after"><span>After</span><i><b style="--w:1.6%"></b></i><em>0.25 s</em></div></div></div><div class="perf-row" data-reveal=""><h4>30-day and 3-month rankings</h4><div class="perf-bars"><div class="perf-bar"><span>Before</span><i><b style="--w:100%"></b></i><em>27–118 s</em></div><div class="perf-bar after"><span>After</span><i><b style="--w:6%"></b></i><em>1–7 s</em></div></div></div></div></section>
+</section>
+<section class="wrap" style="margin-top:clamp(80px,10vw,150px)">
+  <div class="block-head" data-reveal=""><span class="idx">Case study</span></div>
+  <dl class="story"><div class="story-item" data-reveal=""><dt><span class="idx">01</span><b>Purpose</b></dt><dd>AutoLed and its reporting tools needed a source of donation statistics.</dd></div><div class="story-item" data-reveal=""><dt><span class="idx">02</span><b>Selected work</b></dt><dd>The service collects, stores and aggregates donation events from hundreds of public livestreams.</dd></div><div class="story-item" data-reveal=""><dt><span class="idx">03</span><b>Performance</b></dt><dd>I load-tested the service with 13.5 million simulated events over three months. <strong>The server handled 78,844 events in one day on a single vCPU</strong> on October 6, 2026.</dd></div></dl>
+  <section class="block"><div class="block-head" data-reveal=""><h2 class="h-2">Operations in numbers</h2></div><div class="kpis"><div data-reveal=""><b>78,844</b><span>Events recorded on October 6, 2026</span></div><div data-reveal=""><b>1vCPU · 1GB</b><span>Runs on one server</span></div><div data-reveal=""><b>About 20 s</b><span>Time to recover in a restart test</span></div><div data-reveal=""><b>84</b><span>Automated tests on code changes</span></div></div></section><section class="block"><div class="block-head" data-reveal=""><h2 class="h-2">Uptime and recovery</h2></div><ul class="points"><li data-reveal=""><i class="ph ph-power" aria-hidden="true"></i><span>Services launch at boot and a watchdog checks them every five minutes.</span></li><li data-reveal=""><i class="ph ph-lock-key" aria-hidden="true"></i><span>I encrypt daily backups and restore a copy monthly to verify record counts.</span></li><li data-reveal=""><i class="ph ph-pulse" aria-hidden="true"></i><span>GitHub Actions runs external checks every 30 minutes.</span></li><li data-reveal=""><i class="ph ph-user-minus" aria-hidden="true"></i><span>An opt-out list lets people request deletion and prevents further collection.</span></li></ul></section>
+  
+  <p class="notice" data-reveal=""><i class="ph ph-eye-slash" aria-hidden="true"></i><span><b>Disclosure</b> · Platform integration details, collected data and dashboard screens are private.</span></p>
+</section>
+<a class="next wrap" href="onicsoft-homepage-en.html" data-cursor="Next">
+  <span class="mono">Next project · 12</span>
+  <span class="next-title">ONICSOFT website<i class="ph ph-arrow-right" aria-hidden="true"></i></span>
+</a>
+</main>
+<footer class="foot wrap"><p>© 2026 Cho Kyusong</p><p>I keep private source code and internal logic confidential. Sensitive details have been replaced with examples or hidden.</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
+<script src="../assets/js/site.js?v=9b485b39" defer></script>
+</body>
+</html>

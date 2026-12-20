@@ -3,13 +3,18 @@
 
     py -3 tools/build.py
 
-index.html(첫 화면), work/<slug>.html(작업마다 상세), print.html(PDF용 인쇄 판), resume.html(이력서)을
+홈, 작업 상세와 이력서의 한·영 두 판, print.html(PDF용 인쇄 판)을
 아래 PROJECTS 자료 하나에서 만든다. 글을 고칠 때는 이 파일을 고치고 다시 돌린다.
 그림 크기는 assets/img 안의 실제 파일에서 읽는다.
 """
 import html
 import os
+from pathlib import Path
+
 import re
+
+import featured
+import locale_en
 
 from PIL import Image
 
@@ -514,7 +519,9 @@ PROJECTS = [
 
 # 작업 분류. 첫 화면 03 카드, 04 작업 목록 탭, 인쇄판 목차가 모두 이 분류를 쓴다.
 # (키, 이름, 아이콘, 설명, 대표 그림(폴더, 이름) 또는 None, 속한 작업 순서)
+PROJECTS.extend(featured.PROJECTS)
 CATS = [
+    featured.CATEGORY,
     ("program", "프로그램", "ph-app-window", "설치해서 쓰는 Windows 프로그램과 도구입니다. 방송 자동화 제품 AutoLed는 직접 판매하고 업데이트까지 운영합니다.", ("autoled", "ui-timeline"), ["autoled", "viral-agent", "cctv", "pdf2obsidian"]),
     ("automation", "업무 자동화", "ph-briefcase", "회사에서 사람이 손으로 반복하던 일을 그 회사에 맞춘 프로그램으로 바꿉니다. MCN 재직 때 정산 자동화부터 시작해 주간 정산과 거래장부를 만들었습니다.", ("ledger", "cover"), ["mcn-automation", "enter-payroll", "ledger"]),
     ("server", "서버", "ph-hard-drives", "로그인과 이용 기간을 확인하는 서버, 24시간 수집 서버를 세우고 감시와 백업까지 맡습니다.", ("login-server", "dashboard"), ["login-server", "bighand"]),
@@ -536,15 +543,15 @@ HEAD_SCRIPT = ("<script>(function(d){var r=d.documentElement;if(!window.matchMed
                "setTimeout(function(){if(!r.classList.contains('anim-ready'))r.classList.remove('anim','page-enter')},4000)}})(document)</script>")
 
 
-def shell(title, desc, body, rel, og="assets/img/autoled/ui-overview.webp", home=False, robots=""):
+def shell(title, desc, body, rel, og="assets/img/aios/01.webp", home=False, robots="", slug="index"):
     # 검색엔진에 나오지 않게 한다(대표 2026-11-16 "노출X"). 링크를 받은 사람만 본다.
     to = "" if home else f"{rel}index.html"
     nav = f"""<header class="nav"><div class="wrap nav-in">
   <a class="brand" href="{rel}index.html" aria-label="조규송 포트폴리오 처음으로"><span class="brand-mark" aria-hidden="true">{'<i></i>' * 9}</span>조규송 <small>CHO KYUSONG</small></a>
-  <div class="nav-meta" aria-hidden="true"><span class="live-dot"></span>KST <span data-clock></span></div>
+  <a class="lang-switch" href="{slug}-en.html" hreflang="en" aria-label="English">EN</a>
   <nav class="nav-links" aria-label="주요 메뉴"><a href="{to}#works">작업</a><a href="{to}#about">소개</a><a class="nav-keep" href="{rel}resume.html">이력서</a><a class="nav-keep" href="{rel}{PDF}">PDF</a><a class="nav-cta" href="{to}#contact">연락</a></nav>
 </div></header>"""
-    foot = f"""<footer class="foot wrap"><p>© 2026 조규송 (Cho Kyusong)</p><p>비공개 저장소의 소스 코드와 핵심 로직은 공개하지 않습니다. 화면 속 이름, 금액, 계정은 예시입니다.</p></footer>"""
+    foot = f"""<footer class="foot wrap"><p>© 2026 조규송 (Cho Kyusong)</p><p>비공개 저장소의 소스 코드와 핵심 로직은 공개하지 않습니다. 민감한 업무 자료는 예시로 바꾸거나 가렸습니다.</p></footer>"""
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -561,7 +568,6 @@ def shell(title, desc, body, rel, og="assets/img/autoled/ui-overview.webp", home
 {HEAD_SCRIPT}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="{rel}assets/css/site.css?v={ver("assets/css/site.css")}">
@@ -771,7 +777,7 @@ def case_page(i, p):
     if p.get("cover"):
         s, n, alt = p["cover"]
         cover = f'<figure class="case-cover" data-clip>{img(s, n, alt, rel, lazy=False)}</figure>'
-    first = ""
+    first = featured.detail(p["slug"], img)
     if p.get("first"):
         k, d = p["first"]
         first = BLOCKS[k](p, d, rel)
@@ -814,7 +820,7 @@ def case_page(i, p):
   <span class="next-title">{e(nxt["title"])}<i class="ph ph-arrow-right" aria-hidden="true"></i></span>
 </a>"""
     og = f'assets/img/{p["cover"][0]}/{p["cover"][1]}.webp' if p.get("cover") else (f'assets/img/{p["preview"][0]}/{p["preview"][1]}.webp' if p.get("preview") else "assets/img/autoled/ui-overview.webp")
-    return shell(f'{p["title"]} — 조규송 포트폴리오', p["summary"], body, rel, og=og)
+    return shell(f'{p["title"]} — 조규송 포트폴리오', p["summary"], body, rel, og=og, slug=p["slug"])
 
 
 # ---------------------------------------------------------------- 첫 화면
@@ -872,9 +878,10 @@ def home():
                ("2021.07", "MCN 회사 콘텐츠기획팀 팀장. 팀원 5명과 크리에이터 20명 관리. 2021.10까지 방송 기술 회사와 겸직. 재직하는 동안 OBS·레졸룸 자동 전환 프로그램을 만들고, ChatGPT가 나온 뒤에는 GPT와 Python으로 정산, 계산서 확인, 크리에이터 랭킹·동향 확인을 자동화함(정산 5시간 → 3분, 계산서·랭킹 확인 1시간 → 30초)"),
                ("2025.09", "오닉소프트 시작. 2025.11까지 MCN 회사와 겸직"), ("2025.10", "AutoLed 개발 시작"), ("2026.06", "PDF2Obsidian 공개"), ("2026.08", "로그인 서버 운영, AutoLed 정식 배포, 회사 홈페이지"),
                ("2026.09", "모션그래픽 작업실, 유튜브 채널 시작, 납품 업체 엑셀 장부 자동화"), ("2026.10", "후원 데이터 집계 서버, 엔터 정산, CCTV 관제, 거래장부 프로그램"),
-               ("2026.11", "AutoLed 2.1.0, 엔터 회사 홈페이지 ASTRA 제작·공개, 바이럴 마케팅 AI 에이전트")]
+               ("2026.11", "AutoLed 2.1.0, 엔터 회사 홈페이지 ASTRA 제작·공개, 바이럴 마케팅 AI 에이전트"),
+               ("2026.12", "AIOS와 ONIC 생태계로 AI 직원과 프로젝트 운영")]
     by = {p["slug"]: p for p in PROJECTS}
-    short = {"autoled": "AutoLed", "cctv": "CCTV 관제", "bighand": "후원 집계 서버", "mcn-automation": "MCN 정산 자동화", "enter-payroll": "엔터 주간 정산", "ledger": "납품 거래장부",
+    short = {"aios": "AIOS", "ecosystem": "ONIC 생태계", "autoled": "AutoLed", "cctv": "CCTV 관제", "bighand": "후원 집계 서버", "mcn-automation": "MCN 정산 자동화", "enter-payroll": "엔터 주간 정산", "ledger": "납품 거래장부",
              "pdf2obsidian": "PDF2Obsidian", "onicsoft-homepage": "회사 홈페이지", "astra": "ASTRA 손님 홈페이지", "login-server": "로그인 서버",
              "motion": "모션그래픽", "viral-agent": "바이럴 마케팅 에이전트"}
     cards = []
@@ -909,10 +916,13 @@ def home():
 
 <div class="marquee" aria-hidden="true"><div class="marquee-track">{mq}</div></div>
 
+{featured.feature(0, img)}
+{featured.feature(1, img)}
+
 <section class="section wrap" id="about">
   <div class="section-head">
     <div><p class="idx" data-reveal>01 — 요약</p>{lines_html(["직접 만들고,", "끝까지 책임집니다."], "h2", "h-1")}</div>
-    <p class="lead" data-reveal>방송 자동화 제품, 업무 자동화 프로그램, 서버를 기획부터 운영까지 한 사람이 맡습니다. 홈페이지와 영상도 직접 만듭니다. 코드는 AI 코딩 도구와 함께 쓰고, 무엇을 만들고 언제 내보낼지는 제가 정합니다.</p>
+    <p class="lead" data-reveal>AIOS와 방송 자동화 제품, 업무 자동화 프로그램, 서버를 기획부터 운영까지 한 사람이 맡습니다. 홈페이지와 영상도 직접 만듭니다. 코드는 AI 코딩 도구와 함께 쓰고, 무엇을 만들고 언제 내보낼지는 제가 정합니다.</p>
   </div>
   <div class="stats">
     <div class="stat" data-reveal><span class="stat-num"><span data-count="15">15</span><small>명</small></span><span class="stat-label">AutoLed 유료 고객(약) · 2.1.0 판매 중</span></div>
@@ -926,7 +936,7 @@ def home():
 <section class="section wrap" id="fields">
   <div class="section-head">
     <div><p class="idx" data-reveal>02 — 하는 일</p>{lines_html(["한 분야만", "하지 않습니다."], "h2", "h-1")}</div>
-    <p class="lead" data-reveal>방송 자동화 제품을 팔면서, 회사 업무를 줄이는 프로그램과 서버를 직접 만들고 운영합니다. 홈페이지와 영상도 직접 만듭니다. 그림을 누르면 아래 작업 목록이 그 분류로 정리되고, 이름표를 누르면 상세 페이지가 열립니다.</p>
+    <p class="lead" data-reveal>AI 직원의 일을 관리하는 플랫폼부터 방송 자동화 제품, 서버, 홈페이지와 영상까지 직접 만듭니다. 그림을 누르면 아래 작업 목록이 그 분류로 정리되고, 이름표를 누르면 상세 페이지가 열립니다.</p>
   </div>
   <div class="fields">{fields_html}</div>
 </section>
@@ -934,7 +944,7 @@ def home():
 <section class="section wrap" id="works">
   <div class="section-head">
     <div><p class="idx" data-reveal>03 — 모든 작업</p>{lines_html(["만든 것", f"{N}가지"], "h2", "h-1")}</div>
-    <p class="lead" data-reveal>프로그램, 업무 자동화, 홈페이지, 서버, 모션그래픽으로 나눠 정리했습니다. 줄을 누르면 화면, 영상, 직접 눌러 보는 데모를 모은 상세 페이지가 열립니다. 비공개 저장소는 핵심 로직 없이 무엇을 만들고 어떤 결과가 났는지만 소개합니다.</p>
+    <p class="lead" data-reveal>AI 시스템, 프로그램, 업무 자동화, 서버, 홈페이지, 모션그래픽으로 나눠 정리했습니다. 줄을 누르면 화면, 영상, 직접 눌러 보는 데모를 모은 상세 페이지가 열립니다. 비공개 저장소는 핵심 로직 없이 무엇을 만들고 어떤 결과가 났는지만 소개합니다.</p>
   </div>
   <div class="work-tabs" role="group" aria-label="분류 고르기" data-reveal>{work_tabs}</div>
   <div class="works" data-works>{"".join(rows)}</div>
@@ -1009,25 +1019,28 @@ def home():
     <a href="{PDF}">포트폴리오 PDF<span>인쇄용 한 권</span></a>
   </div>
 </section>"""
-    desc = f"기획부터 디자인, 개발, 운영까지 AI와 함께 맡는 AI Builder 조규송. 방송 자동화 제품 AutoLed, 업무 자동화 프로그램, 홈페이지, 서버, 영상까지 작업 {N}가지. 화면, 영상, 움직이는 시안을 직접 볼 수 있습니다."
+    desc = featured.lead
     return shell("조규송 · AI Builder 포트폴리오", desc, body, rel, home=True)
 
 
 def main():
     os.makedirs(os.path.join(ROOT, "work"), exist_ok=True)
-    with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(home())
+    locale_en.MISSING.clear()
+    pages = {"index.html": home()}
     for i, p in enumerate(PROJECTS):
-        with open(os.path.join(ROOT, "work", p["slug"] + ".html"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(case_page(i, p))
-    try:
-        import build_print
-        build_print.main(PROJECTS)
-    except ImportError:
-        pass
+        pages[f'work/{p["slug"]}.html'] = case_page(i, p)
+    for path, source in list(pages.items()):
+        pages[path.replace(".html", "-en.html")] = locale_en.render(source, Path(path).name)
+    if locale_en.MISSING:
+        raise ValueError("Missing translations: " + repr(sorted(locale_en.MISSING)))
+    for path, source in pages.items():
+        (Path(ROOT) / path).write_text(source, encoding="utf-8", newline="\n")
+
+    import build_print
+    build_print.main(PROJECTS)
     import build_resume
     build_resume.main()
-    print("만든 페이지:", 1 + N)
+    print("만든 페이지:", len(pages) + 3)
 
 
 if __name__ == "__main__":
