@@ -8,7 +8,7 @@
   var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var G = window.gsap, ST = window.ScrollTrigger;
   var anim = !!(G && ST) && !reduce;
-  if (!anim) root.classList.remove("anim", "page-enter");
+  if (!anim) root.classList.remove("anim");
   else G.registerPlugin(ST);
   root.classList.add("anim-ready");
 
@@ -35,7 +35,7 @@
   $$('a[href^="#"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
       var id = a.getAttribute("href");
-      if (id.length < 2 || a.hasAttribute("data-filter-go")) return;
+      if (id.length < 2) return;
       var t = document.querySelector(id);
       if (!t) return;
       e.preventDefault();
@@ -67,38 +67,6 @@
       } catch (e) { clock.textContent = ""; }
     };
     tick(); setInterval(tick, 20000);
-  }
-
-  /* ---------- 커서 ---------- */
-  if (fine && !reduce) {
-    var cur = document.createElement("div");
-    cur.className = "cursor";
-    cur.setAttribute("aria-hidden", "true");
-    cur.innerHTML = '<div class="cursor-ring"><span></span></div><div class="cursor-dot"></div>';
-    document.body.appendChild(cur);
-    root.classList.add("has-cursor");
-    var ring = cur.firstChild, dot = cur.lastChild, label = ring.firstChild;
-    var mx = -100, my = -100, rx = -100, ry = -100;
-    window.addEventListener("pointermove", function (e) {
-      mx = e.clientX; my = e.clientY;
-      cur.classList.remove("is-hidden");
-      var t = e.target.closest ? e.target.closest("[data-cursor], a, button, input[type=range], label") : null;
-      var lab = t && t.getAttribute("data-cursor");
-      cur.classList.toggle("is-label", !!lab);
-      cur.classList.toggle("is-link", !!t && !lab);
-      if (lab) label.textContent = lab;
-    }, { passive: true });
-    document.addEventListener("pointerleave", function () { cur.classList.add("is-hidden"); });
-    window.addEventListener("blur", function () { cur.classList.add("is-hidden"); });
-    $$("iframe").forEach(function (f) {
-      f.addEventListener("pointerenter", function () { cur.classList.add("is-hidden"); });
-    });
-    (function loop() {
-      rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-      dot.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
-      ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
-      requestAnimationFrame(loop);
-    })();
   }
 
   /* ---------- 첫 화면: 커서에 반응하는 LED 점 화면 ---------- */
@@ -218,41 +186,33 @@
     void auto;
   }
 
-  /* ---------- 글자 바꿔 끼우기 (기계 글자처럼 흩어졌다 맞춰짐) ---------- */
-  var glyphs = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=<>/";
-  function scramble(el) {
-    var final = el.getAttribute("data-scramble") || el.textContent;
-    el.setAttribute("data-scramble", final);
-    if (reduce) { el.textContent = final; return; }
-    var frame = 0, total = 22;
-    (function step() {
-      var out = "";
-      for (var i = 0; i < final.length; i++) {
-        var ch = final[i];
-        if (ch === " " || ch === "." || ch === ",") { out += ch; continue; }
-        out += frame / total > i / final.length ? ch : glyphs[(Math.random() * glyphs.length) | 0];
-      }
-      el.textContent = out;
-      if (++frame <= total) requestAnimationFrame(step);
-      else el.textContent = final;
-    })();
-  }
-  $$("[data-scramble]").forEach(function (el) {
-    onView(el, function (t, inView, io) { if (inView) { scramble(t); io.unobserve(t); } });
-  });
-
-  /* ---------- 숫자 세기 ---------- */
-  $$("[data-count]").forEach(function (el) {
-    var target = parseFloat(el.getAttribute("data-count"));
-    var fmt = function (v) { return Math.round(v).toLocaleString("ko-KR"); };
-    if (!anim) { el.textContent = fmt(target); return; }
-    el.textContent = "0";
-    onView(el, function (t, inView, io) {
-      if (!inView) return;
-      io.unobserve(t);
-      var o = { v: 0 };
-      G.to(o, { v: target, duration: 2, ease: "power3.out", onUpdate: function () { t.textContent = fmt(o.v); } });
-    });
+  /* ---------- 첫 화면 멀티뷰: 고른 작업을 큰 화면으로 자른다 ---------- */
+  $$("[data-multiview]").forEach(function (mv) {
+    var pgm = $$(".pgm", mv), btns = $$(".sources button", mv), play = $("[data-mv-play]", mv);
+    var now = 0, timer = null, playing = !reduce, seen = false, over = false;
+    var cut = function (i) {
+      now = i;
+      pgm.forEach(function (a, k) { a.hidden = k !== i; a.classList.toggle("on", k === i); });
+      btns.forEach(function (b, k) { b.setAttribute("aria-pressed", String(k === i)); });
+    };
+    var run = function () {
+      clearInterval(timer);
+      if (playing && seen && !over && !document.hidden) timer = setInterval(function () { cut((now + 1) % btns.length); }, 4000);
+    };
+    var label = function () {
+      $("i", play).className = "ph " + (playing ? "ph-pause" : "ph-play");
+      $("span", play).textContent = playing ? (english ? "Pause auto switching" : "자동 전환 멈추기") : (english ? "Resume auto switching" : "자동 전환 켜기");
+    };
+    btns.forEach(function (b, i) { b.addEventListener("click", function () { cut(i); playing = false; label(); run(); }); });
+    play.addEventListener("click", function () { playing = !playing; label(); run(); });
+    // 읽거나 누르려는 동안에는 화면을 바꾸지 않는다
+    mv.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { over = true; run(); } });
+    mv.addEventListener("pointerleave", function () { over = false; run(); });
+    mv.addEventListener("focusin", function (e) { if (e.target !== play && e.target.matches(":focus-visible")) { over = true; run(); } });
+    mv.addEventListener("focusout", function () { over = false; run(); });
+    document.addEventListener("visibilitychange", run);
+    if (!reduce) { play.hidden = false; label(); }
+    onView(mv, function (_, inView) { seen = inView; run(); }, { threshold: 0.3 });
   });
 
   /* ---------- 나타나기 ---------- */
@@ -260,8 +220,8 @@
     var revealIO = new IntersectionObserver(function (es) {
       var els = [];
       es.forEach(function (en) { if (en.isIntersecting) { els.push(en.target); revealIO.unobserve(en.target); } });
-      if (els.length) G.to(els, { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, overwrite: true });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
+      if (els.length) G.to(els, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out", stagger: 0.05, overwrite: true });
+    }, { rootMargin: "0px 0px 0px 0px", threshold: 0 });
     $$("[data-reveal]").forEach(function (el) { revealIO.observe(el); });
     $$("[data-lines]").forEach(function (el) {
       if (el.hasAttribute("data-hero")) return;
@@ -284,27 +244,11 @@
     // 첫 화면 들어오기
     var hero = $("[data-hero]");
     if (hero) {
-      var tl = G.timeline({ delay: root.classList.contains("page-enter") ? 0.55 : 0.15 });
-      tl.to($$(".line-mask > span", hero), { y: 0, yPercent: 0, duration: 1.5, ease: "expo.out", stagger: 0.11 });
-      tl.to($$("[data-hero-fade]"), { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.08 }, "-=1.0");
+      var tl = G.timeline({ delay: 0.05 });
+      tl.to($$(".line-mask > span", hero), { y: 0, yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 });
+      tl.to($$("[data-hero-fade]"), { opacity: 1, y: 0, duration: 0.7, ease: "expo.out", stagger: 0.06 }, "-=0.8");
     }
   }
-
-  /* ---------- 흐르는 띠 (스크롤 속도에 따라 빨라짐) ---------- */
-  $$(".marquee-track").forEach(function (track) {
-    if (reduce) return;
-    var x = 0, base = parseFloat(track.getAttribute("data-speed")) || 0.6, dir = track.hasAttribute("data-reverse") ? 1 : -1;
-    var half = 0;
-    var measure = function () { half = track.scrollWidth / 2; };
-    measure(); window.addEventListener("resize", measure);
-    (function loop() {
-      var v = lenis ? Math.min(Math.abs(lenis.velocity || 0), 40) : 0;
-      x += dir * (base + v * 0.25);
-      if (half) { if (x <= -half) x += half; if (x > 0) x -= half; }
-      track.style.transform = "translate3d(" + x + "px,0,0)";
-      requestAnimationFrame(loop);
-    })();
-  });
 
   /* ---------- AutoLed: 스크롤에 맞춰 화면이 바뀜 ---------- */
   $$("[data-show]").forEach(function (sec) {
@@ -414,27 +358,6 @@
     }
   });
 
-  /* ---------- 작업 목록: 마우스를 따라다니는 미리보기 ---------- */
-  var pv = $(".hover-preview");
-  if (pv && fine) {
-    var px = 0, py = 0, tx = 0, ty = 0, on = false;
-    $$(".work-row").forEach(function (row) {
-      var key = row.getAttribute("data-pv");
-      row.addEventListener("pointerenter", function () {
-        on = true; pv.classList.add("on");
-        $$("[data-pv-item]", pv).forEach(function (it) { it.classList.toggle("on", it.getAttribute("data-pv-item") === key); });
-      });
-      row.addEventListener("pointerleave", function () { on = false; pv.classList.remove("on"); });
-    });
-    window.addEventListener("pointermove", function (e) { tx = e.clientX; ty = e.clientY; }, { passive: true });
-    (function loop() {
-      px += (tx - px) * 0.12; py += (ty - py) * 0.12;
-      var rot = Math.max(-8, Math.min(8, (tx - px) * 0.05));
-      pv.style.transform = "translate3d(" + (px + 28) + "px," + (py - 140) + "px,0) rotate(" + rot + "deg)" + (on ? "" : " scale(.85)");
-      requestAnimationFrame(loop);
-    })();
-  }
-
   /* ---------- 작업 목록: 분류 탭 ---------- */
   var works = $("[data-works]");
   function filterWorks(cat) {
@@ -450,32 +373,17 @@
   $$(".work-tabs button").forEach(function (b) {
     b.addEventListener("click", function () { filterWorks(b.getAttribute("data-filter")); });
   });
-  $$("[data-filter-go]").forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      e.preventDefault();
-      filterWorks(a.getAttribute("data-filter-go"));
-      var t = document.getElementById("works");
-      // 거른 뒤 자리 계산(ScrollTrigger)이 끝난 다음에 내려간다
-      requestAnimationFrame(function () { requestAnimationFrame(function () {
-        if (lenis) { lenis.resize(); lenis.scrollTo(t, { offset: -20, duration: 1.2 }); }
-        else t.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-      }); });
-    });
+  /* ---------- 흐름 단계와 성능 막대 ---------- */
+  $$(".flow").forEach(function (fl) {
+    var b = $(".flow-bar b", fl.parentElement);
+    if (!b || !anim) return;
+    G.to(b, { scaleX: 1, ease: "none", scrollTrigger: { trigger: fl, start: "top 80%", end: "bottom 50%", scrub: true } });
+  });
+  $$(".perf").forEach(function (pf) {
+    if (!anim) return;
+    G.to($$(".perf-bar i b", pf), { scaleX: 1, duration: 1.2, ease: "expo.out", stagger: 0.12, scrollTrigger: { trigger: pf, start: "top 80%", once: true } });
   });
 
-  /* ---------- 모션 영상 띠: 가로로 흐름 ---------- */
-  var reel = $("[data-reel]");
-  if (reel && anim) {
-    var track = $(".reel-track", reel);
-    var mmr = window.matchMedia("(min-width: 1024px)");
-    if (mmr.matches) {
-      var dist = function () { return Math.max(0, track.scrollWidth - window.innerWidth); };
-      G.to(track, {
-        x: function () { return -dist(); }, ease: "none",
-        scrollTrigger: { trigger: reel, start: "top top", end: function () { return "+=" + dist(); }, pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1 }
-      });
-    }
-  }
   // 보이는 영상만 재생
   $$("video[data-autoplay]").forEach(function (v) {
     if (reduce) return;
@@ -486,48 +394,6 @@
       } else t.pause();
     }, { threshold: 0.2 });
   });
-
-  /* ---------- 연혁 선 그리기 ---------- */
-  $$(".tl").forEach(function (tl) {
-    var b = $(".tl-line b", tl);
-    if (!b || !anim) return;
-    G.to(b, { scaleY: 1, ease: "none", scrollTrigger: { trigger: tl, start: "top 75%", end: "bottom 60%", scrub: true } });
-  });
-  $$(".flow").forEach(function (fl) {
-    var b = $(".flow-bar b", fl.parentElement);
-    if (!b || !anim) return;
-    G.to(b, { scaleX: 1, ease: "none", scrollTrigger: { trigger: fl, start: "top 80%", end: "bottom 50%", scrub: true } });
-  });
-  $$(".perf").forEach(function (pf) {
-    if (!anim) return;
-    G.to($$(".perf-bar i b", pf), { scaleX: 1, duration: 1.6, ease: "expo.out", stagger: 0.12, scrollTrigger: { trigger: pf, start: "top 80%", once: true } });
-  });
-
-  /* ---------- 칸 위 빛 ---------- */
-  $$(".how-item").forEach(function (el) {
-    el.addEventListener("pointermove", function (e) {
-      var b = el.getBoundingClientRect();
-      el.style.setProperty("--mx", e.clientX - b.left + "px");
-      el.style.setProperty("--my", e.clientY - b.top + "px");
-    });
-  });
-
-  /* ---------- 자석 버튼 ---------- */
-  if (fine && !reduce) {
-    $$("[data-magnet]").forEach(function (el) {
-      var strength = parseFloat(el.getAttribute("data-magnet")) || 0.35;
-      el.addEventListener("pointermove", function (e) {
-        var b = el.getBoundingClientRect();
-        var x = (e.clientX - b.left - b.width / 2) * strength, y = (e.clientY - b.top - b.height / 2) * strength;
-        el.style.transform = "translate(" + x + "px," + y + "px)";
-      });
-      el.addEventListener("pointerleave", function () {
-        el.style.transition = "transform .6s cubic-bezier(.22,1,.36,1)";
-        el.style.transform = "";
-        setTimeout(function () { el.style.transition = ""; }, 600);
-      });
-    });
-  }
 
   /* ---------- 사진 확대 보기 ---------- */
   var lb = null, lbItems = [], lbIdx = 0, lbLast = null;
@@ -671,29 +537,6 @@
       });
     });
   });
-
-  /* ---------- 페이지 넘김 ---------- */
-  var curtain = $(".curtain");
-  if (curtain && anim) {
-    var bars = $$("i", curtain);
-    if (root.classList.contains("page-enter")) {
-      G.to(bars, { scaleY: 0, transformOrigin: "50% 0%", duration: 0.7, ease: "expo.inOut", stagger: 0.04, onComplete: function () { root.classList.remove("page-enter"); G.set(bars, { clearProps: "all" }); } });
-    }
-    document.addEventListener("click", function (e) {
-      var a = e.target.closest && e.target.closest("a[href]");
-      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-      if (a.target && a.target !== "_self") return;
-      var href = a.getAttribute("href");
-      if (!href || href.charAt(0) === "#" || /^(mailto|tel|javascript):/.test(href)) return;
-      var u = new URL(a.href, location.href);
-      if (u.origin !== location.origin || u.pathname.indexOf("/works/") === 0 || u.pathname.indexOf("/motion-parts/") === 0) return;
-      if (u.pathname === location.pathname && u.hash) return;
-      e.preventDefault();
-      try { sessionStorage.setItem("pt", "1"); } catch (err) {}
-      G.to(bars, { scaleY: 1, transformOrigin: "50% 100%", duration: 0.55, ease: "expo.inOut", stagger: 0.04, onComplete: function () { location.href = a.href; } });
-    });
-    window.addEventListener("pageshow", function (e) { if (e.persisted) { G.set(bars, { scaleY: 0 }); root.classList.remove("page-enter"); } });
-  }
 
   if (ST) {
     requestAnimationFrame(function () { ST.refresh(); ST.update(); });

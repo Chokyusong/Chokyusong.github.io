@@ -6,6 +6,8 @@ GitHub Pages로 올린 개인 포트폴리오 사이트. 방문자에게는 빌�
 
 - `index.html` 첫 화면, `work/<slug>.html` 작업 상세, `-en.html` 영문판, `print.html` 인쇄판(검색 제외)
 - `assets/css/site.css`, `assets/js/site.js` 디자인과 움직임(GSAP, ScrollTrigger, Lenis)
+- `assets/img/home/` 첫 화면 멀티뷰와 작업 카드에 쓰는 작은 그림(`tools/make_thumbs.py`가 만든다), `assets/img/og.jpg` 링크를 보낼 때 뜨는 그림
+- `assets/vendor/` 글꼴·아이콘·GSAP·Lenis. 외부 서버에서 받지 않고 여기 둔다. 아이콘을 새로 쓰면 `tools/make_icons.py`를 다시 돌린다
 - `assets/img/<slug>/` 작업별 실제 화면(webp), `assets/print/` 인쇄판용 작은 그림
 - `assets/cho-kyusong-portfolio.pdf` 인쇄판을 찍은 PDF
 - `works/astra/` ASTRA 움직이는 시안(상세 페이지 안에서 직접 조작)
@@ -23,7 +25,7 @@ py -3 tools/build.py
 py -3 tools/make_pdf.py
 ```
 
-글은 `tools/build.py`의 PROJECTS를 고치고 다시 만든다. 만든 HTML을 직접 고치지 않는다. 작업 분류(AI 시스템·프로그램·업무 자동화·홈페이지·서버·모션그래픽)와 순서는 같은 파일의 CATS 한 곳에서 정한다(첫 화면 카드, 작업 목록 탭, PDF 목차가 같이 바뀐다).
+글은 `tools/build.py`의 PROJECTS를 고치고 다시 만든다. 만든 HTML을 직접 고치지 않는다. 작업 분류(AI 시스템·프로그램·업무 자동화·홈페이지·서버·모션그래픽)와 순서는 같은 파일의 CATS 한 곳에서 정한다(작업 카드 순서, 분류 탭, PDF 목차가 같이 바뀐다). 작업마다 바탕색은 `TONES`, 첫 화면 멀티뷰에 올릴 작업은 `SOURCES`에서 고른다. 대표 화면을 바꾸면 `py -3 tools/make_thumbs.py`를 먼저 돌린다.
 
 ## 지금 상태
 

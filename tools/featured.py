@@ -71,9 +71,9 @@ def office(img, rel):
         name = f"{i:02}"
         controls.append(f'<button type="button" aria-controls="screen-{name}"><span>{name}</span>{label}</button>')
         slides.append(f"""<figure id="screen-{name}">
-          <button type="button" data-lb="aios" data-cap="{escape(caption)}" data-cursor="크게"
+          <button type="button" data-lb="aios" data-cap="{escape(caption)}"
              data-full="{rel}assets/img/aios/{name}.webp" class="screen-zoom">
-             {img("aios", name, label, rel, lazy=i != 1)}<span aria-hidden="true">⤢</span>
+             {img("aios", name + "-m", label, rel, lazy=True)}<span aria-hidden="true">⤢</span>
           </button>
           <figcaption><b>{label}</b><p>{caption}</p></figcaption>
         </figure>""")
@@ -106,8 +106,7 @@ def feature(i, img):
     p = PROJECTS[i]
     widget = ecosystem() if i else office(img, "")
     return f"""<section class="spotlight wrap" id="{p['slug']}">
-      <div class="spot-head"><p class="idx">0{i + 1} / 02 · SELECTED WORK</p>
-      <h2 class="h-1">{p['title']}</h2>
+      <div class="spot-head"><h2 class="h-1">{p['title']}</h2>
       <p class="lead">{p['short']}</p>
       <a class="text-link" href="work/{p['slug']}.html">상세 보기 ↗</a></div>
       {widget}

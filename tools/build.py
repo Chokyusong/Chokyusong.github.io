@@ -539,11 +539,10 @@ FIELDS = [(ic, name, txt, sls, pic) for _, name, ic, txt, pic, sls in CATS]
 # ---------------------------------------------------------------- 공통 틀
 
 HEAD_SCRIPT = ("<script>(function(d){var r=d.documentElement;if(!window.matchMedia||!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('anim');"
-               "try{if(sessionStorage.getItem('pt')){r.classList.add('page-enter');sessionStorage.removeItem('pt')}}catch(e){}"
-               "setTimeout(function(){if(!r.classList.contains('anim-ready'))r.classList.remove('anim','page-enter')},4000)}})(document)</script>")
+               "setTimeout(function(){if(!r.classList.contains('anim-ready'))r.classList.remove('anim')},4000)}})(document)</script>")
 
 
-def shell(title, desc, body, rel, og="assets/img/aios/01.webp", home=False, robots="", slug="index"):
+def shell(title, desc, body, rel, og="assets/img/og.jpg", home=False, robots="", slug="index"):
     # 검색엔진에 나오지 않게 한다(대표 2026-11-16 "노출X"). 링크를 받은 사람만 본다.
     to = "" if home else f"{rel}index.html"
     nav = f"""<header class="nav"><div class="wrap nav-in">
@@ -565,25 +564,22 @@ def shell(title, desc, body, rel, og="assets/img/aios/01.webp", home=False, robo
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="https://chokyusong.github.io/{og}">
+<meta name="twitter:card" content="summary_large_image">
 {HEAD_SCRIPT}
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="{rel}assets/vendor/pretendard.css">
+<link rel="stylesheet" href="{rel}assets/vendor/phosphor.css?v={ver("assets/vendor/phosphor.css")}">
 <link rel="stylesheet" href="{rel}assets/css/site.css?v={ver("assets/css/site.css")}">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<div class="grain" aria-hidden="true"></div>
-<div class="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 {nav}
 <main id="main">
 {body}
 </main>
 {foot}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
+<script src="{rel}assets/vendor/gsap.min.js" defer></script>
+<script src="{rel}assets/vendor/ScrollTrigger.min.js" defer></script>
+<script src="{rel}assets/vendor/lenis.min.js" defer></script>
 <script src="{rel}assets/js/site.js?v={ver("assets/js/site.js")}" defer></script>
 </body>
 </html>
@@ -618,7 +614,7 @@ def block_head(d, idx=None):
 def b_yt(p, d, rel):
     two = " two" if len(d["items"]) > 1 else ""
     items = "".join(
-        f'<figure data-reveal><button class="yt" data-yt="{vid}" data-title="{e(title)}" data-cursor="재생" aria-label="{e(title)} 재생">'
+        f'<figure data-reveal><button class="yt" data-yt="{vid}" data-title="{e(title)}" aria-label="{e(title)} 재생">'
         f'<img src="https://i.ytimg.com/vi/{vid}/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720">'
         f'<span class="yt-play"><span><i class="ph ph-play" aria-hidden="true"></i></span></span></button>'
         f'<figcaption class="yt-cap">{e(title)}</figcaption></figure>'
@@ -636,7 +632,7 @@ def gal_item(slug, name, cap, w, fit, group, rel, ar=None):
     W, H = size(slug, name)
     cls = "g-btn fit" if fit else "g-btn"
     style = f' style="--ar:{ar}"' if (fit and ar) else ""
-    return (f'<figure class="g-item {w}" data-reveal><button class="{cls}"{style} type="button" data-lb="{group}" data-full="{rel}assets/img/{slug}/{name}.webp" data-cap="{e(cap)}" data-cursor="크게">'
+    return (f'<figure class="g-item {w}" data-reveal><button class="{cls}"{style} type="button" data-lb="{group}" data-full="{rel}assets/img/{slug}/{name}.webp" data-cap="{e(cap)}">'
             f'{img(slug, name, cap, rel)}</button><figcaption>{e(cap)}</figcaption></figure>')
 
 
@@ -660,7 +656,7 @@ def b_gallery(p, d, rel):
 
 def b_compare(p, d, rel):
     s = p["slug"]
-    return (f'<section class="block">{block_head(d)}<div class="compare" data-compare data-reveal data-cursor="끌기">'
+    return (f'<section class="block">{block_head(d)}<div class="compare" data-compare data-reveal>'
             f'{img(s, d["before"], d["lb"] + " 화면. 예시 데이터", rel)}'
             f'<div class="after">{img(s, d["after"], d["la"] + " 화면. 예시 데이터", rel)}</div>'
             f'<span class="compare-label l">{e(d["lb"])}</span><span class="compare-label r">{e(d["la"])}</span>'
@@ -725,7 +721,7 @@ def live_browser(rel, shield=True):
     tabs = "".join(f'<button type="button" data-page="{base}{path}" aria-pressed="{"true" if i == 0 else "false"}">{e(name)}</button>' for i, (name, path) in enumerate(ASTRA_PAGES))
     # 마우스: 창 안에서 바로 조작 / 손가락: 누르면 전체 화면으로 열어 포트폴리오 스크롤과 섞이지 않게
     # shield=False면 마우스로는 창 안에서 바로 조작하고, 손가락 기기에만 덮개(전체 화면 단추)를 둔다
-    sh = (f'<button class="live-shield{"" if shield else " touch-only"}" type="button" data-cursor="조작" aria-label="사이트 직접 조작하기">'
+    sh = (f'<button class="live-shield{"" if shield else " touch-only"}" type="button" aria-label="사이트 직접 조작하기">'
           '<span class="for-mouse">눌러서 직접 조작</span><span class="for-touch">전체 화면으로 보기</span></button>')
     return (f'<div class="browser" data-live="{base}" data-base="{base}" data-host="astracp.kr/" data-title="ASTRA 홈페이지 사본" data-reveal>'
             f'<div class="browser-bar"><span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="browser-url">astracp.kr/</span>'
@@ -746,9 +742,9 @@ def b_scroller(p, d, rel):
     wm, hm = size("onicsoft-homepage", "home-mobile")
     return (f'<section class="block" style="margin-top:clamp(40px,5vw,72px)"><div class="scroller-wrap" data-scroller>'
             f'<div class="browser" data-reveal><div class="browser-bar"><span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="browser-url">onicsoft.co.kr/</span></div>'
-            f'<div class="scroller pc" data-base="{base}" data-kind="pc" data-cursor="훑기"><img src="{base}home-pc.webp" width="{wpc}" height="{hpc}" alt="ONICSOFT 홈페이지 홈 PC 화면" loading="lazy"></div>'
+            f'<div class="scroller pc" data-base="{base}" data-kind="pc"><img src="{base}home-pc.webp" width="{wpc}" height="{hpc}" alt="ONICSOFT 홈페이지 홈 PC 화면" loading="lazy"></div>'
             f'<div class="page-tabs" role="group" aria-label="쪽 고르기">{tabs}</div></div>'
-            f'<div class="phone" data-reveal><div class="scroller mobile" data-base="{base}" data-kind="mobile" data-cursor="훑기"><img src="{base}home-mobile.webp" width="{wm}" height="{hm}" alt="ONICSOFT 홈페이지 홈 휴대폰 화면" loading="lazy"></div></div>'
+            f'<div class="phone" data-reveal><div class="scroller mobile" data-base="{base}" data-kind="mobile"><img src="{base}home-mobile.webp" width="{wm}" height="{hm}" alt="ONICSOFT 홈페이지 홈 휴대폰 화면" loading="lazy"></div></div>'
             f'</div><p class="live-note">화면 위에 마우스를 올리거나 누르면 페이지 끝까지 훑어 내려갑니다. 2026년 10월에 찍은 화면입니다. <a class="text-link" href="https://onicsoft.co.kr/" target="_blank" rel="noopener">실제 사이트 열기<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></p></section>')
 
 
@@ -776,14 +772,14 @@ def case_page(i, p):
     cover = ""
     if p.get("cover"):
         s, n, alt = p["cover"]
-        cover = f'<figure class="case-cover" data-clip>{img(s, n, alt, rel, lazy=False)}</figure>'
+        cover = f'<figure class="case-cover">{img(s, n, alt, rel, lazy=False)}</figure>'
     first = featured.detail(p["slug"], img)
     if p.get("first"):
         k, d = p["first"]
         first = BLOCKS[k](p, d, rel)
     story = "".join(
-        f'<div class="story-item" data-reveal><dt><span class="idx">{j + 1:02d}</span><b>{e(h)}</b></dt><dd>{t}</dd></div>'
-        for j, (h, t) in enumerate(p["story"]))
+        f'<div class="story-item" data-reveal><dt><b>{e(h)}</b></dt><dd>{t}</dd></div>'
+        for h, t in p["story"])
     blocks = []
     pend = []
     for k, d in p["blocks"]:
@@ -800,23 +796,25 @@ def case_page(i, p):
     if p["links"]:
         links = f'<div class="case-links" data-reveal>{links_html(p["links"], rel)}</div>'
     notice = f'<p class="notice" data-reveal><i class="ph ph-eye-slash" aria-hidden="true"></i><span><b>공개 범위</b> · {e(p["notice"])}</span></p>'
-    body = f"""<section class="case-hero wrap">
+    body = f"""<div class="case" style="--tone:{TONES[p["slug"]]}">
+<section class="case-hero wrap">
   <a class="back" href="../index.html#works"><i class="ph ph-arrow-left" aria-hidden="true"></i>모든 작업</a>
   <div class="case-top" data-reveal="fade"><span class="eyebrow">{e(p["kind"])}</span><span class="idx">{i + 1:02d} / {N:02d}</span></div>
   {lines_html(p["lines"], "h1", "case-title")}
   <p class="case-sum" data-reveal>{e(p["summary"])}</p>
+  {cover}
   <dl class="meta" style="--cols:{cols}" data-reveal>{meta}</dl>
-  {cover}{first}
+  {first}
 </section>
-<section class="wrap" style="margin-top:clamp(80px,10vw,150px)">
-  <div class="block-head" data-reveal><span class="idx">이야기</span></div>
-  <dl class="story">{story}</dl>
+<section class="wrap case-body">
+    <dl class="story">{story}</dl>
   {"".join(blocks)}
   {links}
   {notice}
 </section>
-<a class="next wrap" href="{nxt["slug"]}.html" data-cursor="다음">
-  <span class="mono">다음 작업 · {(i + 2 if i + 1 < N else 1):02d}</span>
+</div>
+<a class="next wrap" href="{nxt["slug"]}.html">
+  <span>다음 작업</span>
   <span class="next-title">{e(nxt["title"])}<i class="ph ph-arrow-right" aria-hidden="true"></i></span>
 </a>"""
     og = f'assets/img/{p["cover"][0]}/{p["cover"][1]}.webp' if p.get("cover") else (f'assets/img/{p["preview"][0]}/{p["preview"][1]}.webp' if p.get("preview") else "assets/img/autoled/ui-overview.webp")
@@ -825,32 +823,73 @@ def case_page(i, p):
 
 # ---------------------------------------------------------------- 첫 화면
 
+# 작업마다 바탕색 하나. 첫 화면 카드와 상세 페이지 대표 그림이 같이 쓴다.
+TONES = {
+    "aios": "#b8661f", "ecosystem": "#12535c", "autoled": "#1693a6", "viral-agent": "#a88a4a", "cctv": "#5b3fb5",
+    "pdf2obsidian": "#46506e", "mcn-automation": "#e4eaec", "enter-payroll": "#8673e6", "ledger": "#2b7350",
+    "login-server": "#2a62d9", "bighand": "#17323a", "onicsoft-homepage": "#1c479c", "astra": "#cfd2d4", "motion": "#d2492a",
+}
+# 첫 화면 멀티뷰에 올리는 작업(방송 조정실 모니터처럼 고르면 큰 화면으로 넘어간다)
+SOURCES = ["aios", "autoled", "astra", "enter-payroll", "cctv", "ledger", "viral-agent", "login-server"]
+SHORT = {"aios": "AIOS", "autoled": "AutoLed", "astra": "ASTRA", "enter-payroll": "엔터 주간 정산",
+         "cctv": "CCTV 관제", "ledger": "납품 거래장부", "viral-agent": "바이럴 에이전트", "login-server": "로그인 서버"}
+
+
+def shot(slug, sizes, rel="", lazy=True, alt="", src=960):
+    """tools/make_thumbs.py가 만든 작은 그림. 화면 크기에 맞는 것을 브라우저가 고른다."""
+    w, h = size("home", f"{slug}-{src}")
+    files = ", ".join(f'{rel}assets/img/home/{slug}-{n}.webp {size("home", f"{slug}-{n}")[0]}w' for n in (480, 960, 1440))
+    load = ' loading="lazy"' if lazy else ""
+    return (f'<img src="{rel}assets/img/home/{slug}-{src}.webp" srcset="{files}" sizes="{sizes}" width="{w}" height="{h}" '
+            f'alt="{e(alt)}"{load} decoding="async">')
+
+
+def cut_bars(rows):
+    """줄어든 시간을 실제 비율 그대로 그린 막대."""
+    return '<span class="cut">' + "".join(
+        f'<span><b>{e(v)}</b><small>{e(k)}</small><i style="width:{w}%"></i></span>' for k, v, w in rows) + "</span>"
+
+
+def work_card(p):
+    slug = p["slug"]
+    if slug == "mcn-automation":
+        media = cut_bars([("자동화 전 정산", "5시간", 100), ("자동화 후 정산", "3분", 1)])
+    elif slug == "bighand":
+        media = cut_bars([("고치기 전 첫 화면", "22초", 100), ("고친 뒤 첫 화면", "0.25초", 1.1)])
+    elif slug == "motion":
+        media = '<span class="card-clips">' + "".join(
+            f'<img src="assets/img/print/{n}.jpg" alt="" loading="lazy" decoding="async">' for n in ("fireBurst", "chromeText", "hologram", "logo3D")) + "</span>"
+    elif slug == "ecosystem":
+        media = f'<span class="card-shot">{img("ecosystem", "map", "", "")}</span>'
+    else:
+        media = f'<span class="card-shot">{shot(slug, "(min-width:1000px) 600px, 92vw")}</span>'
+    cat = CAT_OF[slug]
+    return (f'<a class="work-row" href="work/{slug}.html" data-cat="{cat}" style="--tone:{TONES[slug]}" data-reveal>'
+            f'<span class="card-media">{media}</span>'
+            f'<span class="work-title">{e(p["title"])}</span><span class="work-sub">{e(p["short"])}</span>'
+            f'<span class="work-tags"><span>{e(CAT_NAME[cat])}</span> <time>{e(p["year"])}</time></span></a>')
+
+
+def multiview():
+    by = {p["slug"]: p for p in PROJECTS}
+    program, buttons = [], []
+    for i, slug in enumerate(SOURCES):
+        p = by[slug]
+        on = " on" if i == 0 else ""
+        program.append(f'<a class="pgm{on}" href="work/{slug}.html" id="pgm-{slug}"{"" if i == 0 else " hidden"}>'
+                       f'{shot(slug, "(min-width:1000px) 850px, 94vw", lazy=i > 0)}'
+                       f'<span class="pgm-label"><b>{e(p["title"])}</b><span>{e(p["short"])}</span><i class="ph ph-arrow-right" aria-hidden="true"></i></span></a>')
+        buttons.append(f'<button type="button" aria-controls="pgm-{slug}" aria-pressed="{"true" if i == 0 else "false"}">'
+                       f'{shot(slug, "220px", lazy=False, src=480)}<span>{e(SHORT[slug])}</span></button>')
+    return f"""<div class="multiview" data-multiview data-hero-fade>
+    <div class="program">{"".join(program)}</div>
+    <div class="sources" role="group" aria-label="큰 화면에 띄울 작업 고르기">{"".join(buttons)}</div>
+    <button type="button" class="mv-play" data-mv-play hidden><i class="ph ph-pause" aria-hidden="true"></i><span>자동 전환 멈추기</span></button>
+  </div>"""
+
+
 def home():
     rel = ""
-    rows, pvs = [], []
-    for i, p in enumerate(PROJECTS):
-        thumb = ""
-        if p.get("preview"):
-            s, n = p["preview"]
-            thumb = f'<span class="work-thumb">{img(s, n, "", rel)}</span>'
-            pvs.append(img(s, n, "", rel, extra=f' data-pv-item="{p["slug"]}"'))
-        elif p.get("pv_video"):
-            c = p["pv_video"]
-            pvs.append(f'<video data-pv-item="{p["slug"]}" data-autoplay data-src="{CLIPS}{c}.mp4" poster="{CLIPS}{c}.jpg" muted loop playsinline preload="none"></video>')
-            thumb = f'<span class="work-thumb"><img src="{CLIPS}{c}.jpg" alt="" loading="lazy" width="1280" height="720"></span>'
-        elif p.get("pv_stat"):
-            a, b = p["pv_stat"]
-            pvs.append(f'<div class="pv-stat" data-pv-item="{p["slug"]}"><b>{e(a)}</b><span>{e(b)}</span></div>')
-        cat = CAT_OF[p["slug"]]
-        if i == 0 or CAT_OF[PROJECTS[i - 1]["slug"]] != cat:
-            cnt = sum(1 for q in PROJECTS if CAT_OF[q["slug"]] == cat)
-            rows.append(f'<div class="work-group" data-cat="{cat}" data-reveal><b>{e(CAT_NAME[cat])}</b><span>{cnt}</span></div>')
-        rows.append(
-            f'<a class="work-row" href="work/{p["slug"]}.html" data-pv="{p["slug"]}" data-cat="{cat}" data-reveal data-cursor="보기">'
-            f'<span class="work-n">{i + 1:02d}</span><span class="work-title">{e(p["title"])}</span>'
-            f'<span class="work-sub">{e(p["short"])}</span><span class="work-tags">{e(CAT_NAME[cat])} · {e(p["tags"])}<br>{e(p["year"])}</span>'
-            f'<span class="work-arrow" aria-hidden="true"><i class="ph ph-arrow-up-right"></i></span>{thumb}</a>')
-
     show_steps = [
         ("onboarding-1", "준비", "01 · 준비", "처음 켜면 할 일을 순서대로", "설명서를 읽지 않아도 됩니다. 연결할 장비와 다음 할 일을 순서대로 보여 주고, 끝난 단계는 지워 나갑니다."),
         ("state-2", "감시 중", "02 · 감시", "방송을 시작하면 알림을 지켜봅니다", "팬더TV, SOOP, 투네이션, 위플랩, 펀네이션 후원 알림을 지켜봅니다. 지금 상태는 가운데 원 하나로 보입니다."),
@@ -867,12 +906,11 @@ def home():
 
     reel_ids = [("chromeText", "크롬 글자", "3D"), ("fireBurst", "불꽃 폭발", "3D · Blender"), ("alertPop", "후원 알림", "방송 화면"),
                 ("glitchText", "글리치", "타이포"), ("audioCircle", "원형 이퀄라이저", "음악 연동")]
+    # 저장소에 있는 그림이면 그것을 먼저 쓴다(영상이 늦어도 빈 칸이 되지 않게)
+    poster = lambda c: f"assets/img/print/{c}.jpg" if os.path.exists(os.path.join(IMG, "print", f"{c}.jpg")) else f"{CLIPS}{c}.jpg"
     reel = "".join(
-        f'<figure class="reel-item"><video data-autoplay data-src="{CLIPS}{c}.mp4" poster="{CLIPS}{c}.jpg" muted loop playsinline preload="none" aria-label="{e(n)} 효과"></video>'
+        f'<figure class="reel-item"><video data-autoplay data-src="{CLIPS}{c}.mp4" poster="{poster(c)}" muted loop playsinline preload="none" aria-label="{e(n)} 효과"></video>'
         f'<figcaption>{e(n)}<span>{e(k)}</span></figcaption></figure>' for c, n, k in reel_ids)
-
-    marquee_words = ["AI 코딩 에이전트", "Windows 앱", "업무 자동화", "Claude Code", "홈페이지", "방송 자동화", "라이선스 서버", "Python", "After Effects", "서버 운영", "모션그래픽", "Photoshop", "자동 테스트", "OBS 연동"]
-    mq = "".join(f"<span>{e(w)}</span>" for w in marquee_words) * 2
 
     history = [("2020.10", "방송 기술 회사 입사. 방송 장비 세팅과 방송 화면 디자인"),
                ("2021.07", "MCN 회사 콘텐츠기획팀 팀장. 팀원 5명과 크리에이터 20명 관리. 2021.10까지 방송 기술 회사와 겸직. 재직하는 동안 OBS·레졸룸 자동 전환 프로그램을 만들고, ChatGPT가 나온 뒤에는 GPT와 Python으로 정산, 계산서 확인, 크리에이터 랭킹·동향 확인을 자동화함(정산 5시간 → 3분, 계산서·랭킹 확인 1시간 → 30초)"),
@@ -880,92 +918,71 @@ def home():
                ("2026.09", "모션그래픽 작업실, 유튜브 채널 시작, 납품 업체 엑셀 장부 자동화"), ("2026.10", "후원 데이터 집계 서버, 엔터 정산, CCTV 관제, 거래장부 프로그램"),
                ("2026.11", "AutoLed 2.1.0, 엔터 회사 홈페이지 ASTRA 제작·공개, 바이럴 마케팅 AI 에이전트"),
                ("2026.12", "AIOS와 ONIC 생태계로 AI 직원과 프로젝트 운영")]
-    by = {p["slug"]: p for p in PROJECTS}
-    short = {"aios": "AIOS", "ecosystem": "ONIC 생태계", "autoled": "AutoLed", "cctv": "CCTV 관제", "bighand": "후원 집계 서버", "mcn-automation": "MCN 정산 자동화", "enter-payroll": "엔터 주간 정산", "ledger": "납품 거래장부",
-             "pdf2obsidian": "PDF2Obsidian", "onicsoft-homepage": "회사 홈페이지", "astra": "ASTRA 손님 홈페이지", "login-server": "로그인 서버",
-             "motion": "모션그래픽", "viral-agent": "바이럴 마케팅 에이전트"}
-    cards = []
-    for k, (key, name, ic, txt, pic, sls) in enumerate(CATS):
-        if pic:
-            media = img(pic[0], pic[1], "", rel)
-        else:
-            media = f'<img src="{CLIPS}chromeText.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">'
-        chips = "".join(f'<a href="work/{sl}.html">{e(short[sl])}</a>' for sl in sls)
-        cards.append(f'<article class="field" data-reveal><a class="field-media" href="#works" data-filter-go="{key}" data-cursor="보기" aria-label="{e(name)} 작업 모아 보기">{media}</a>'
-                     f'<div class="field-body"><span class="idx">{k + 1:02d}</span><h3 class="h-3"><i class="ph {ic}" aria-hidden="true"></i>{e(name)}<small>{len(sls)}</small></h3><p>{e(txt)}</p>'
-                     f'<div class="field-links">{chips}</div></div></article>')
-    fields_html = "".join(cards)
     work_tabs = f'<button type="button" data-filter="all" aria-pressed="true">전체<span>{N}</span></button>' + "".join(
         f'<button type="button" data-filter="{c[0]}" aria-pressed="false">{e(c[1])}<span>{len(c[5])}</span></button>' for c in CATS)
-    tl = "".join(f'<li data-reveal><time datetime="{d.replace(".", "-")}">{d}</time><p>{e(t)}</p></li>' for d, t in history)
+    cards = "".join(work_card(p) for p in PROJECTS)
+    tl = "".join(f'<li><time datetime="{d.replace(".", "-")}">{d}</time><p>{e(t)}</p></li>' for d, t in history)
 
     body = f"""<section class="hero">
-  <canvas class="hero-canvas" data-word="BUILD" aria-hidden="true"></canvas>
   <div class="wrap hero-in">
-    <p class="eyebrow" data-hero-fade>AI BUILDER · 조규송</p>
-    <p class="hero-open" data-hero-fade><span class="live-dot" aria-hidden="true"></span>지원 가능 · 정규직 · 계약직 · 프리랜서 · 출근 · 원격</p>
-    <h1 class="h-display hero-title" data-lines data-hero><span class="line-mask"><span>AI로 필요한 것을</span></span><span class="line-mask"><span>만들고, 팔고,</span></span><span class="line-mask"><span><em>직접 운영</em>합니다.</span></span></h1>
-    <div class="hero-foot">
-      <p class="lead" data-hero-fade>기획, 디자인, 개발, 배포, 운영까지 AI와 함께 맡는 AI&nbsp;Builder입니다. 방송 자동화 제품 AutoLed를 만들어 유료 고객 약 15명에게 팔고, 회사 업무를 줄이는 자동화 프로그램과 서버를 직접 만들고 운영합니다. 이 페이지에서 만든 것을 전부 직접 보고 눌러 볼 수 있습니다.</p>
-      <div class="btn-row" data-hero-fade><a class="btn btn-primary" href="#works" data-magnet>작업 보기<i class="ph ph-arrow-down" aria-hidden="true"></i></a><a class="btn btn-ghost" href="resume.html" data-magnet><i class="ph ph-identification-card" aria-hidden="true"></i>이력서</a></div>
+    <div class="hero-copy">
+      <p class="hero-name" data-hero-fade>조규송 <span>AI Builder</span></p>
+      <h1 class="hero-title" data-lines data-hero><span class="line-mask"><span>AI로 필요한 것을 만들고,</span></span><span class="line-mask"><span>팔고, 직접 운영합니다.</span></span></h1>
     </div>
-    <div class="hero-meta" data-hero-fade><div>ROLE<b>{e(ROLE)}</b></div><div>NOW<b>AutoLed 2.1.0 · 유료 고객 약 15명</b></div><div>FOCUS<b>AI 서비스 기획 · 업무 자동화 · 서버</b></div></div>
+    <div class="hero-side" data-hero-fade>
+      <p>방송 자동화 제품 AutoLed를 만들어 유료 고객 약 15명에게 팔고, 회사 업무를 줄이는 프로그램과 서버를 기획부터 운영까지 맡습니다.</p>
+      <div class="btn-row"><a class="btn btn-primary" href="#works">작업 {N}가지 보기</a><a class="btn btn-ghost" href="resume.html">이력서</a></div>
+      <p class="hero-open"><span class="live-dot" aria-hidden="true"></span>지원 가능 · 정규직 · 계약직 · 프리랜서 · 출근 · 원격</p>
+    </div>
+    {multiview()}
   </div>
-  <div class="scroll-hint" aria-hidden="true">SCROLL</div>
 </section>
 
-<div class="marquee" aria-hidden="true"><div class="marquee-track">{mq}</div></div>
+<section class="wrap proof" aria-label="숫자로 본 결과">
+  <dl class="stats">
+    <div class="stat"><dt>AutoLed 유료 고객 · 2.1.0 판매 중</dt><dd>약 15명</dd></div>
+    <div class="stat"><dt>MCN 정산에 걸리던 시간 · GPT와 Python으로 자동화</dt><dd>5시간 → 3분</dd></div>
+    <div class="stat"><dt>대시보드 첫 화면 · 1,350만 건 부하 시험</dt><dd>22초 → 0.25초</dd></div>
+    <div class="stat"><dt>소개한 작업의 자동 테스트</dt><dd>3,700+</dd></div>
+  </dl>
+  <p class="stats-note">{ASOF} 기준. 각 저장소 기록과 이력서에 있는 숫자입니다.</p>
+</section>
 
 {featured.feature(0, img)}
-{featured.feature(1, img)}
-
-<section class="section wrap" id="about">
-  <div class="section-head">
-    <div><p class="idx" data-reveal>01 — 요약</p>{lines_html(["직접 만들고,", "끝까지 책임집니다."], "h2", "h-1")}</div>
-    <p class="lead" data-reveal>AIOS와 방송 자동화 제품, 업무 자동화 프로그램, 서버를 기획부터 운영까지 한 사람이 맡습니다. 홈페이지와 영상도 직접 만듭니다. 코드는 AI 코딩 도구와 함께 쓰고, 무엇을 만들고 언제 내보낼지는 제가 정합니다.</p>
-  </div>
-  <div class="stats">
-    <div class="stat" data-reveal><span class="stat-num"><span data-count="15">15</span><small>명</small></span><span class="stat-label">AutoLed 유료 고객(약) · 2.1.0 판매 중</span></div>
-    <div class="stat" data-reveal><span class="stat-num"><span data-count="6">6</span><small>년</small></span><span class="stat-label">방송·MCN 현장부터 제품 개발까지 경력</span></div>
-    <div class="stat" data-reveal><span class="stat-num"><span data-count="3700">3,700</span><small>+</small></span><span class="stat-label">소개한 작업의 자동 테스트</span></div>
-    <div class="stat" data-reveal><span class="stat-num"><span data-count="3">3</span><small>분</small></span><span class="stat-label">5시간 걸리던 MCN 정산 · GPT와 Python으로 자동화</span></div>
-  </div>
-  <p class="stats-note">{ASOF} 기준. 테스트 수는 각 저장소 기록, 경력은 이력서 기준입니다.</p>
-</section>
-
-<section class="section wrap" id="fields">
-  <div class="section-head">
-    <div><p class="idx" data-reveal>02 — 하는 일</p>{lines_html(["한 분야만", "하지 않습니다."], "h2", "h-1")}</div>
-    <p class="lead" data-reveal>AI 직원의 일을 관리하는 플랫폼부터 방송 자동화 제품, 서버, 홈페이지와 영상까지 직접 만듭니다. 그림을 누르면 아래 작업 목록이 그 분류로 정리되고, 이름표를 누르면 상세 페이지가 열립니다.</p>
-  </div>
-  <div class="fields">{fields_html}</div>
-</section>
-
-<section class="section wrap" id="works">
-  <div class="section-head">
-    <div><p class="idx" data-reveal>03 — 모든 작업</p>{lines_html(["만든 것", f"{N}가지"], "h2", "h-1")}</div>
-    <p class="lead" data-reveal>AI 시스템, 프로그램, 업무 자동화, 서버, 홈페이지, 모션그래픽으로 나눠 정리했습니다. 줄을 누르면 화면, 영상, 직접 눌러 보는 데모를 모은 상세 페이지가 열립니다. 비공개 저장소는 핵심 로직 없이 무엇을 만들고 어떤 결과가 났는지만 소개합니다.</p>
-  </div>
-  <div class="work-tabs" role="group" aria-label="분류 고르기" data-reveal>{work_tabs}</div>
-  <div class="works" data-works>{"".join(rows)}</div>
-</section>
-<div class="hover-preview" aria-hidden="true">{"".join(pvs)}</div>
 
 <section class="show" data-show id="autoled">
   <div class="show-sticky"><div class="wrap show-grid">
     <div>
-      <div class="show-head"><p class="idx">04 — 대표 작업</p><h2 class="h-1">AutoLed</h2></div>
+      <div class="show-head"><h2 class="h-1">AutoLed</h2></div>
       <div class="show-steps">{steps_html}</div>
       <div class="show-progress" aria-hidden="true">{bars}</div>
-      <div class="show-cta"><a class="btn btn-primary" href="work/autoled.html" data-magnet>AutoLed 자세히 보기<i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-ghost" href="https://onicsoft.co.kr/autoled.html" data-magnet>제품 페이지</a></div>
+      <div class="show-cta"><a class="btn btn-primary" href="work/autoled.html">AutoLed 자세히 보기<i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-ghost" href="https://onicsoft.co.kr/autoled.html">제품 페이지</a></div>
     </div>
-    <div class="show-stage" aria-hidden="true"><div class="device"><div class="device-bar"><i></i><i></i><i></i><span data-show-label>AutoLed</span></div><div class="device-screen">{stage_imgs}</div></div></div>
+    <div class="show-stage" aria-hidden="true"><div class="device"><div class="device-screen">{stage_imgs}</div></div></div>
   </div></div>
 </section>
 
-<section class="section wrap" id="how">
+<section class="section wrap" id="works">
   <div class="section-head">
-    <div><p class="idx" data-reveal>05 — 일하는 방식</p>{lines_html(["만들고 끝내지 않고,", "운영까지 맡습니다."], "h2", "h-1")}</div>
+    {lines_html([f"만든 것 {N}가지"], "h2", "h-1")}
+    <p class="lead" data-reveal>누르면 화면과 영상, 직접 눌러 보는 데모가 있는 상세 페이지가 열립니다. 비공개 저장소는 핵심 로직 없이 무엇을 만들고 어떤 결과가 났는지만 소개합니다.</p>
+  </div>
+  <div class="work-tabs" role="group" aria-label="분류 고르기">{work_tabs}</div>
+  <div class="works" data-works>{cards}</div>
+</section>
+
+<section class="section reel" data-reel id="motion">
+  <div class="wrap section-head">
+    <div>{lines_html(["편집 프로그램 없이,", "코드로 만든 영상"], "h2", "h-1")}</div>
+    <p class="lead" data-reveal>AI 코딩 도구로 HTML, three.js, Blender를 다뤄 그리고 프레임마다 찍어 만든 효과입니다. 271종 가운데 일부를 옮겼습니다.</p>
+  </div>
+  <div class="reel-track">{reel}</div>
+  <div class="wrap reel-foot"><a class="text-link" href="work/motion.html">홍보영상과 효과 더 보기<i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
+</section>
+
+<section class="section wrap" id="about">
+  <div class="section-head">
+    <div>{lines_html(["만들고 끝내지 않고,", "운영까지 맡습니다."], "h2", "h-1")}</div>
   </div>
   <div class="how">
     <div class="how-item" data-reveal><i class="ph ph-robot" aria-hidden="true"></i><h3 class="h-3">AI와 나눠서 만듭니다</h3><p>코드는 Claude Code, Codex 같은 AI 코딩 도구와 함께 씁니다. 무엇을 만들지, 무엇을 공개할지, 언제 내보낼지는 제가 정합니다.</p></div>
@@ -975,16 +992,16 @@ def home():
   </div>
 </section>
 
-<section class="section wrap" id="history">
+<section class="section wrap history" id="history">
   <div class="section-head">
-    <div><p class="idx" data-reveal>06 — 연혁</p>{lines_html(["방송 현장에서", "제품까지"], "h2", "h-1")}</div>
+    {lines_html(["방송 현장에서", "제품까지"], "h2", "h-1")}
     <p class="lead" data-reveal>MCN과 방송 현장에서 6년 동안 일하며 필요한 프로그램을 직접 만들었고, 2025년 9월부터는 오닉소프트에서 제품으로 만들어 팝니다. 오닉소프트 뒤의 날짜는 각 저장소를 만든 달입니다.</p>
   </div>
-  <div class="tl"><span class="tl-line" aria-hidden="true"><b></b></span><ol>{tl}</ol></div>
+  <ol class="tl">{tl}</ol>
 </section>
 
-<section class="section wrap" id="stack" style="padding-top:0">
-  <div class="section-head"><div><p class="idx" data-reveal>07 — 기술</p>{lines_html(["직접 다루는 도구,", "제품에 들어간 기술"], "h2", "h-2")}</div>
+<section class="section wrap" id="stack">
+  <div class="section-head"><div>{lines_html(["직접 다루는 도구,", "제품에 들어간 기술"], "h2", "h-2")}</div>
     <p class="lead" data-reveal>손으로 다루는 건 첫 칸입니다. 나머지는 AI 코딩 도구가 제안한 기술 가운데 제가 골라 제품에 넣고, 직접 시험하고 배포해 운영하는 것들입니다.</p></div>
   <div class="stack-grid">
     <div class="own" data-reveal><h3>직접 다루는 도구</h3><ul><li>ChatGPT · Claude Code · Codex</li><li>Python (기초)</li><li>Photoshop</li><li>After Effects</li><li>Excel</li></ul></div>
@@ -995,21 +1012,14 @@ def home():
   </div>
 </section>
 
-<section class="section reel" data-reel id="motion">
-  <div class="wrap section-head">
-    <div><p class="idx" data-reveal>08 — 모션그래픽</p>{lines_html(["편집 프로그램 없이,", "코드로 만든 영상"], "h2", "h-1")}</div>
-    <p class="lead" data-reveal>AI 코딩 도구로 HTML, three.js, Blender를 다뤄 그리고 프레임마다 찍어 만든 효과입니다. 271종 가운데 일부를 옮겼습니다.</p>
-  </div>
-  <div class="reel-track">{reel}</div>
-  <div class="wrap reel-foot"><a class="text-link" href="work/motion.html">홍보영상과 효과 더 보기<i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
-</section>
-
-<section class="contact wrap" id="contact">
-  <p class="idx" data-reveal>09 — 연락</p>
+<section class="contact" id="contact">
+  <canvas class="hero-canvas" data-word="BUILD" aria-hidden="true"></canvas>
+  <div class="wrap">
+  
   <h2 class="contact-title" data-lines><span class="line-mask"><span>함께 일할 자리가</span></span><span class="line-mask"><span>있다면<span class="accent">.</span></span></span></h2>
   <div class="contact-grid">
     <p class="lead" data-reveal>AI 서비스 기획, 업무 자동화(AX), PM·PO 자리에 관심이 있습니다. 기획한 것을 직접 만들어 확인해 볼 수 있다는 점이 제 강점입니다. 정규직, 계약직, 프리랜서 모두 가능하고 출근과 원격 모두 괜찮습니다. 입사하면 오닉소프트는 부업으로 운영합니다. 비공개 저장소의 자세한 내용은 면담에서 화면으로 보여 드릴 수 있습니다.</p>
-    <div class="btn-row" data-reveal><a class="btn btn-primary" href="{KAKAO}" data-magnet><i class="ph ph-chat-circle-dots" aria-hidden="true"></i>카카오톡으로 연락</a><a class="btn btn-ghost" href="mailto:{EMAIL}" data-magnet><i class="ph ph-envelope-simple" aria-hidden="true"></i>{EMAIL}</a></div>
+    <div class="btn-row" data-reveal><a class="btn btn-primary" href="{KAKAO}"><i class="ph ph-chat-circle-dots" aria-hidden="true"></i>카카오톡으로 연락</a><a class="btn btn-ghost" href="mailto:{EMAIL}"><i class="ph ph-envelope-simple" aria-hidden="true"></i>{EMAIL}</a></div>
   </div>
   <div class="big-links" data-reveal style="margin-top:clamp(48px,6vw,80px)">
     <a href="https://onicsoft.co.kr/">회사 홈페이지<span>onicsoft.co.kr</span></a>
@@ -1018,6 +1028,7 @@ def home():
     <a href="resume-en.html" lang="en">Resume (English)<span>Experience · Skills · PDF</span></a>
     <a href="{PDF}">포트폴리오 PDF<span>인쇄용 한 권</span></a>
   </div>
+</div>
 </section>"""
     desc = featured.lead
     return shell("조규송 · AI Builder 포트폴리오", desc, body, rel, home=True)
