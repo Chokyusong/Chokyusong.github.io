@@ -262,6 +262,27 @@
       if (lab && steps[i]) lab.textContent = steps[i].getAttribute("data-label") || "";
     };
     set(0);
+
+    // 좁은 화면: 한 장씩 옆으로 넘긴다(손가락, 버튼 모두)
+    var track = $(".show-steps", sec), nav = $(".show-nav", sec);
+    if (track && nav) {
+      var btns = $$("button", nav), count = $("span", nav);
+      var step = function () { return n > 1 ? steps[1].offsetLeft - steps[0].offsetLeft : 0; };
+      var page = function () { return step() > 0 ? Math.max(0, Math.min(n - 1, Math.round(track.scrollLeft / step()))) : 0; };
+      var label = function () {
+        var i = page(), text = "0" + (i + 1) + " / 0" + n;
+        if (count.textContent !== text) count.textContent = text;
+        btns[0].disabled = i === 0; btns[1].disabled = i === n - 1;
+      };
+      btns.forEach(function (b, k) {
+        b.addEventListener("click", function () {
+          track.scrollTo({ left: (page() + (k ? 1 : -1)) * step(), behavior: anim ? "smooth" : "auto" });
+        });
+      });
+      track.addEventListener("scroll", label, { passive: true });
+      nav.hidden = false;
+      label();
+    }
     if (!anim) { sec.classList.add("no-scroll-effects"); return; }
     var mm = window.matchMedia("(min-width: 1024px)");
     ST.create({

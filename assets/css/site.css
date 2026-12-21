@@ -735,15 +735,31 @@ html.anim [data-reveal] { transform: translateY(18px); }
   .show-stage .device-screen img[width="360"] { height: 100%; }
 }
 
-/* 좁은 화면: 다섯 단계를 옆으로 넘겨 본다 */
+/* 좁은 화면: 다섯 단계를 한 장씩 옆으로 넘겨 본다. 옆 장이 잘려 보이지 않게 한 장이 화면 폭을 채운다 */
+.show-nav { display: none; }
 @media (max-width: 1023px) {
-  .show-steps { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
-  .show-steps::-webkit-scrollbar { display: none; }
-  .show-step { flex: 0 0 min(84%, 420px); scroll-snap-align: start; align-content: start; grid-template-rows: auto auto minmax(5.1em, auto) auto; gap: 8px; }
-  .show-step h3 { font-size: 22px; min-height: 2.4em; }
-  .show-step p { font-size: 16px; }
-  .show .show-step .device-screen { height: 400px; display: grid; place-items: start; }
-  .show .show-step .device-screen img[width="360"] { width: auto; height: 400px; aspect-ratio: 360 / 660; }
+  .spotlight { padding-block: 72px 24px; }
+  .show { margin-top: 24px; padding-block: 48px 56px; }
+  .show .show-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .show .show-nav { display: flex; }
+  .show .show-nav[hidden] { display: none; }
+  .show .show-nav button { width: 44px; height: 44px; border-color: #ffffff80; color: #fff; }
+  .show .show-nav button:disabled { opacity: 0.4; }
+  .show .show-nav span { color: #d8f0f3; }
+  .show .show-steps { position: relative; display: flex; gap: calc(var(--gutter) * 2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  .show .show-steps::-webkit-scrollbar { display: none; }
+  .show .show-step { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; align-content: start; gap: 8px; }
+  .show .show-step figure { order: -1; margin: 0 0 14px; }
+  .show .show-step h3 { font-size: 23px; }
+  .show .show-step p { font-size: 16px; max-width: none; }
+  .show .show-step .device-screen { aspect-ratio: 360 / 328; overflow: hidden; border-radius: 10px; background: #05090d; }
+  .show .show-step .device-screen img, .show .show-step .device-screen img[width="360"] { width: 100%; height: 100%; object-fit: cover; object-position: left top; border-radius: 0; }
+  .show-cta { margin-top: 24px; }
+}
+@media (min-width: 700px) and (max-width: 1023px) {
+  .show .show-step { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 32px; }
+  .show .show-step figure { grid-column: 1; grid-row: 1 / 4; margin: 0; }
+  .show .show-step > :not(figure) { grid-column: 2; }
 }
 
 /* 작업 카드 */

@@ -953,7 +953,8 @@ def home():
 <section class="show" data-show id="autoled">
   <div class="show-sticky"><div class="wrap show-grid">
     <div>
-      <div class="show-head"><h2 class="h-1">AutoLed</h2></div>
+      <div class="show-head"><h2 class="h-1">AutoLed</h2>
+        <div class="deck-actions show-nav" hidden><button type="button" aria-label="이전 단계">←</button><span class="idx" aria-live="polite">01 / {len(show_steps):02d}</span><button type="button" aria-label="다음 단계">→</button></div></div>
       <div class="show-steps">{steps_html}</div>
       <div class="show-progress" aria-hidden="true">{bars}</div>
       <div class="show-cta"><a class="btn btn-primary" href="work/autoled.html">AutoLed 자세히 보기<i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-ghost" href="https://onicsoft.co.kr/autoled.html">제품 페이지</a></div>
