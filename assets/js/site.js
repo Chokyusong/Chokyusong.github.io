@@ -321,7 +321,8 @@
       var hr = hero.getBoundingClientRect(), tr = title.getBoundingClientRect();
       var right = $$(".line-mask > span", title).reduce(function (m, s) { return Math.max(m, s.offsetWidth); }, 0) + tr.left;
       box.style.setProperty("--stage-x", Math.round(right + 64) + "px");
-      var room = window.innerWidth * 1.07 - right - 64;
+      var room = Math.min(860, window.innerWidth * 1.07 - right - 64);
+      box.style.setProperty("--stage-w", Math.round(room) + "px");
       box.style.setProperty("--stage-y", Math.round(Math.max(104, tr.top - hr.top + tr.height * 0.45 - room * 9 / 32)) + "px");
     }
     if (fine && !reduce) box.parentElement.addEventListener("pointermove", function (e) {
