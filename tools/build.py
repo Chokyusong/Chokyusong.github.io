@@ -566,10 +566,8 @@ def shell(title, desc, body, rel, og="assets/img/aios/01.webp", home=False, robo
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="https://chokyusong.github.io/{og}">
 {HEAD_SCRIPT}
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="{rel}assets/vendor/pretendard.css">
+<link rel="stylesheet" href="{rel}assets/vendor/phosphor.css?v={ver("assets/vendor/phosphor.css")}">
 <link rel="stylesheet" href="{rel}assets/css/site.css?v={ver("assets/css/site.css")}">
 </head>
 <body>
@@ -581,9 +579,9 @@ def shell(title, desc, body, rel, og="assets/img/aios/01.webp", home=False, robo
 {body}
 </main>
 {foot}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
+<script src="{rel}assets/vendor/gsap.min.js" defer></script>
+<script src="{rel}assets/vendor/ScrollTrigger.min.js" defer></script>
+<script src="{rel}assets/vendor/lenis.min.js" defer></script>
 <script src="{rel}assets/js/site.js?v={ver("assets/js/site.js")}" defer></script>
 </body>
 </html>
@@ -825,6 +823,16 @@ def case_page(i, p):
 
 # ---------------------------------------------------------------- 첫 화면
 
+def small(slug, name, alt="", extra=""):
+    """첫 페이지의 작은 자리에 쓰는 줄인 그림. tools/make_thumbs.py가 만든다."""
+    return img("home", f"{slug}-{name}", alt, "", extra=extra)
+
+
+def poster(clip):
+    """저장소에 있는 그림이면 그것을 먼저 쓴다(영상이 늦어도 빈 칸이 되지 않게)."""
+    return f"assets/img/print/{clip}.jpg" if os.path.exists(os.path.join(IMG, "print", f"{clip}.jpg")) else f"{CLIPS}{clip}.jpg"
+
+
 def home():
     rel = ""
     rows, pvs = [], []
@@ -832,12 +840,12 @@ def home():
         thumb = ""
         if p.get("preview"):
             s, n = p["preview"]
-            thumb = f'<span class="work-thumb">{img(s, n, "", rel)}</span>'
-            pvs.append(img(s, n, "", rel, extra=f' data-pv-item="{p["slug"]}"'))
+            thumb = f'<span class="work-thumb">{small(s, n)}</span>'
+            pvs.append(small(s, n, extra=f' data-pv-item="{p["slug"]}"'))
         elif p.get("pv_video"):
             c = p["pv_video"]
-            pvs.append(f'<video data-pv-item="{p["slug"]}" data-autoplay data-src="{CLIPS}{c}.mp4" poster="{CLIPS}{c}.jpg" muted loop playsinline preload="none"></video>')
-            thumb = f'<span class="work-thumb"><img src="{CLIPS}{c}.jpg" alt="" loading="lazy" width="1280" height="720"></span>'
+            pvs.append(f'<video data-pv-item="{p["slug"]}" data-autoplay data-src="{CLIPS}{c}.mp4" poster="{poster(c)}" muted loop playsinline preload="none"></video>')
+            thumb = f'<span class="work-thumb"><img src="{poster(c)}" alt="" loading="lazy" width="1280" height="720"></span>'
         elif p.get("pv_stat"):
             a, b = p["pv_stat"]
             pvs.append(f'<div class="pv-stat" data-pv-item="{p["slug"]}"><b>{e(a)}</b><span>{e(b)}</span></div>')
@@ -868,7 +876,7 @@ def home():
     reel_ids = [("chromeText", "크롬 글자", "3D"), ("fireBurst", "불꽃 폭발", "3D · Blender"), ("alertPop", "후원 알림", "방송 화면"),
                 ("glitchText", "글리치", "타이포"), ("audioCircle", "원형 이퀄라이저", "음악 연동")]
     reel = "".join(
-        f'<figure class="reel-item"><video data-autoplay data-src="{CLIPS}{c}.mp4" poster="{CLIPS}{c}.jpg" muted loop playsinline preload="none" aria-label="{e(n)} 효과"></video>'
+        f'<figure class="reel-item"><video data-autoplay data-src="{CLIPS}{c}.mp4" poster="{poster(c)}" muted loop playsinline preload="none" aria-label="{e(n)} 효과"></video>'
         f'<figcaption>{e(n)}<span>{e(k)}</span></figcaption></figure>' for c, n, k in reel_ids)
 
     marquee_words = ["AI 코딩 에이전트", "Windows 앱", "업무 자동화", "Claude Code", "홈페이지", "방송 자동화", "라이선스 서버", "Python", "After Effects", "서버 운영", "모션그래픽", "Photoshop", "자동 테스트", "OBS 연동"]
@@ -887,9 +895,9 @@ def home():
     cards = []
     for k, (key, name, ic, txt, pic, sls) in enumerate(CATS):
         if pic:
-            media = img(pic[0], pic[1], "", rel)
+            media = small(*pic)
         else:
-            media = f'<img src="{CLIPS}chromeText.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">'
+            media = f'<img src="{poster("chromeText")}" alt="" width="1280" height="720" loading="lazy" decoding="async">'
         chips = "".join(f'<a href="work/{sl}.html">{e(short[sl])}</a>' for sl in sls)
         cards.append(f'<article class="field" data-reveal><a class="field-media" href="#works" data-filter-go="{key}" data-cursor="보기" aria-label="{e(name)} 작업 모아 보기">{media}</a>'
                      f'<div class="field-body"><span class="idx">{k + 1:02d}</span><h3 class="h-3"><i class="ph {ic}" aria-hidden="true"></i>{e(name)}<small>{len(sls)}</small></h3><p>{e(txt)}</p>'

@@ -107,7 +107,7 @@ html.has-cursor iframe, html.has-cursor input, html.has-cursor textarea { cursor
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
 .eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; }
 .hero-open { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin: -12px 0 0; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 13px; color: var(--text); background: rgba(7, 9, 11, 0.6); }
-.h-display { font-size: clamp(44px, 8.4vw, 132px); line-height: 1.02; letter-spacing: -0.045em; font-weight: 800; }
+.h-display { font-size: clamp(44px, min(8.4vw, 12.4vh), 132px); line-height: 1.02; letter-spacing: -0.045em; font-weight: 800; }
 .h-1 { font-size: clamp(36px, 5.6vw, 84px); line-height: 1.06; letter-spacing: -0.04em; font-weight: 800; }
 .h-2 { font-size: clamp(28px, 3.6vw, 52px); line-height: 1.12; letter-spacing: -0.035em; font-weight: 750; }
 .h-3 { font-size: clamp(20px, 1.8vw, 26px); line-height: 1.3; letter-spacing: -0.02em; font-weight: 700; }
@@ -117,7 +117,7 @@ html.has-cursor iframe, html.has-cursor input, html.has-cursor textarea { cursor
 .line-mask { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
 .line-mask > span { display: inline-block; }
 
-.section { padding-block: clamp(96px, 14vw, 200px); position: relative; }
+.section { padding-block: clamp(76px, 9vw, 136px); position: relative; }
 .section-head { display: grid; grid-template-columns: 1fr; gap: 22px; margin-bottom: clamp(48px, 6vw, 88px); }
 @media (min-width: 960px) { .section-head { grid-template-columns: 0.9fr 1.1fr; align-items: end; } .section-head .lead { justify-self: end; } }
 .idx { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0.1em; }
@@ -155,7 +155,7 @@ html.anim [data-clip] { clip-path: inset(12% 6% 12% 6% round var(--radius)); }
 .hero { position: relative; min-height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding-bottom: clamp(28px, 4vw, 48px); }
 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(to bottom, rgba(7, 9, 11, 0), var(--bg)); pointer-events: none; }
-.hero-in { position: relative; z-index: 2; display: grid; gap: clamp(28px, 4vw, 44px); padding-top: 120px; }
+.hero-in { position: relative; z-index: 2; display: grid; gap: clamp(24px, min(4vw, 4vh), 44px); padding-top: 104px; }
 .hero-title { max-width: 13ch; }
 .hero-title em { font-style: normal; color: var(--accent); }
 .hero-foot { display: grid; gap: 28px; align-items: end; }
@@ -204,7 +204,7 @@ html.anim [data-clip] { clip-path: inset(12% 6% 12% 6% round var(--radius)); }
 .device-screen { position: relative; aspect-ratio: 16 / 10; }
 .device-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: clamp(10px, 2vw, 26px); }
 @media (min-width: 1024px) {
-  .show { height: 520vh; }
+  .show { height: 420vh; }
   .show-sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
   .show-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(40px, 5vw, 90px); width: 100%; }
   .show-steps { position: relative; display: block; min-height: 340px; }
@@ -212,8 +212,14 @@ html.anim [data-clip] { clip-path: inset(12% 6% 12% 6% round var(--radius)); }
   .show-step.on { opacity: 1; transform: none; pointer-events: auto; }
   .show-step figure { display: none; }
   .show-stage { display: block; }
-  .show-stage .device-screen img { opacity: 0; transform: scale(1.04); filter: blur(6px); transition: opacity 0.7s var(--ease), transform 0.9s var(--ease), filter 0.7s var(--ease); }
+  .show-stage .device-screen { aspect-ratio: auto; height: min(74vh, 720px); }
+  .show-stage .device-screen img { padding: 16px; opacity: 0; transform: scale(1.04); filter: blur(6px); transition: opacity 0.7s var(--ease), transform 0.9s var(--ease), filter 0.7s var(--ease); }
   .show-stage .device-screen img.on { opacity: 1; transform: none; filter: none; }
+}
+/* 휴대폰: 세로로 긴 앱 화면은 윗부분을 틀 폭에 맞춰 크게 보여 준다 */
+@media (max-width: 699px) {
+  .show-step .device-screen:has(img[width="360"]) { aspect-ratio: 360 / 328; }
+  .show-step .device-screen img[width="360"] { padding: 0; object-fit: cover; object-position: top; }
 }
 .show-progress { display: none; }
 @media (min-width: 1024px) {
@@ -604,9 +610,8 @@ html.anim.page-enter .curtain i { transform: scaleY(1); transform-origin: bottom
 html.live-full-open, html.live-full-open body { overflow: hidden; }
 
 /* AIOS and ONIC · portfolio features */
-@font-face {font-family:"Pretendard Variable"; font-weight:100 900; font-display:swap; src:url("../fonts/pretendard.woff2") format("woff2")}
 .lang-switch:hover {color:var(--accent-2)}
-.lang-switch {font:600 14px var(--mono); color:var(--accent); padding:10px 6px}
+.lang-switch {margin-left:auto; font:600 14px var(--mono); color:var(--accent); padding:10px 6px}
 :lang(en) .brand small {display:none}
 html:lang(en) body {word-break:normal; overflow-wrap:anywhere}
 html:lang(en) .line-mask {padding-bottom:.17em; margin-bottom:-.17em}

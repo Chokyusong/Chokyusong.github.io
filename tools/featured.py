@@ -73,7 +73,7 @@ def office(img, rel):
         slides.append(f"""<figure id="screen-{name}">
           <button type="button" data-lb="aios" data-cap="{escape(caption)}" data-cursor="크게"
              data-full="{rel}assets/img/aios/{name}.webp" class="screen-zoom">
-             {img("aios", name, label, rel, lazy=i != 1)}<span aria-hidden="true">⤢</span>
+             {img("aios", name + "-m", label, rel, lazy=True)}<span aria-hidden="true">⤢</span>
           </button>
           <figcaption><b>{label}</b><p>{caption}</p></figcaption>
         </figure>""")

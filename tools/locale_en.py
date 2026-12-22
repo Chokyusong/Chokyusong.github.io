@@ -30,7 +30,7 @@ def render(source, filename):
         if el.tag in ("b", "strong", "em") and el.tail:
             el.tail = re.sub(r"^ +([.,])", r"\1", el.tail)
         for name, value in el.items():
-            el.set(name, translate(value).replace("/ecosystem/map.webp", "/ecosystem/map-en.webp"))
+            el.set(name, translate(value).replace("/ecosystem/map.webp", "/ecosystem/map-en.webp").replace("/home/ecosystem-map.webp", "/home/ecosystem-map-en.webp"))
         if el.tag != "a":
             continue
         url = el.get("href", "")
