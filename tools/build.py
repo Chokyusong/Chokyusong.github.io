@@ -891,10 +891,11 @@ def home():
         else:
             media = f'<img src="{CLIPS}chromeText.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">'
         chips = "".join(f'<a href="work/{sl}.html">{e(short[sl])}</a>' for sl in sls)
-        cards.append(f'<article class="field" data-reveal><a class="field-media" href="#works" data-filter-go="{key}" data-cursor="보기" aria-label="{e(name)} 작업 모아 보기">{media}</a>'
+        cards.append(f'<article class="field"><a class="field-media" href="#works" data-filter-go="{key}" data-cursor="보기" aria-label="{e(name)} 작업 모아 보기">{media}</a>'
                      f'<div class="field-body"><span class="idx">{k + 1:02d}</span><h3 class="h-3"><i class="ph {ic}" aria-hidden="true"></i>{e(name)}<small>{len(sls)}</small></h3><p>{e(txt)}</p>'
                      f'<div class="field-links">{chips}</div></div></article>')
     fields_html = "".join(cards)
+    ticks = "".join(f'<button type="button" aria-label="{e(c[1])}"><i></i></button>' for c in CATS)
     work_tabs = f'<button type="button" data-filter="all" aria-pressed="true">전체<span>{N}</span></button>' + "".join(
         f'<button type="button" data-filter="{c[0]}" aria-pressed="false">{e(c[1])}<span>{len(c[5])}</span></button>' for c in CATS)
     tl = "".join(f'<li data-reveal><time datetime="{d.replace(".", "-")}">{d}</time><p>{e(t)}</p></li>' for d, t in history)
@@ -916,8 +917,7 @@ def home():
 
 <div class="marquee" aria-hidden="true"><div class="marquee-track">{mq}</div></div>
 
-{featured.feature(0, img)}
-{featured.feature(1, img)}
+{featured.showcase(img, by["autoled"])}
 
 <section class="section wrap" id="about">
   <div class="section-head">
@@ -938,7 +938,10 @@ def home():
     <div><p class="idx" data-reveal>02 — 하는 일</p>{lines_html(["한 분야만", "하지 않습니다."], "h2", "h-1")}</div>
     <p class="lead" data-reveal>AI 직원의 일을 관리하는 플랫폼부터 방송 자동화 제품, 서버, 홈페이지와 영상까지 직접 만듭니다. 그림을 누르면 아래 작업 목록이 그 분류로 정리되고, 이름표를 누르면 상세 페이지가 열립니다.</p>
   </div>
-  <div class="fields">{fields_html}</div>
+  <div class="flow-deck" data-flow data-reveal>
+    <div class="fields">{fields_html}</div>
+    <div class="flow-nav"><button type="button" aria-label="이전 분류">←</button><div class="flow-ticks" role="group" aria-label="분류 고르기">{ticks}</div><button type="button" aria-label="다음 분류">→</button></div>
+  </div>
 </section>
 
 <section class="section wrap" id="works">

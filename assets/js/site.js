@@ -732,6 +732,8 @@ document.querySelectorAll("[data-deck]").forEach(function (deck) {
   if (actions) {
     actions.firstElementChild.onclick = function () { show(active - 1); };
     actions.lastElementChild.onclick = function () { show(active + 1); };
+    // Inside the large carousel a swipe turns the carousel, not the picture.
+    if (deck.closest("[data-showcase]")) { show(0); deck.classList.add("ready"); return; }
     let x, y;
     slides.addEventListener("touchstart", function (e) {
       x = e.touches[0].clientX;
@@ -783,4 +785,187 @@ document.querySelectorAll("[data-sessions]").forEach(function (demo) {
   demo.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && !panel.hidden) openPanel(false);
   });
+});
+
+// Large carousel: native scroll snapping, so touch and trackpad swipes work by themselves.
+document.querySelectorAll("[data-showcase]").forEach(function (box) {
+  const track = box.querySelector(".showcase-track");
+  const slides = Array.from(track.children);
+  const tabs = Array.from(box.querySelectorAll(".showcase-tabs button"));
+  const pill = box.querySelector(".showcase-tabs i");
+  const arrows = box.querySelectorAll(".showcase-arrows button");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let active = -1;
+  function offset(i) {
+    return slides[i].offsetLeft + slides[i].offsetWidth / 2 - track.offsetLeft - track.clientWidth / 2;
+  }
+  function placePill() {
+    pill.style.setProperty("--x", tabs[active].offsetLeft + "px");
+    pill.style.setProperty("--w", tabs[active].offsetWidth + "px");
+  }
+  function mark(i) {
+    if (i === active) return;
+    active = i;
+    slides.forEach(function (slide, n) {
+      slide.classList.toggle("on", n === i);
+      slide.inert = n !== i;
+      tabs[n].setAttribute("aria-pressed", String(n === i));
+    });
+    arrows[0].disabled = i === 0;
+    arrows[1].disabled = i === slides.length - 1;
+    placePill();
+  }
+  function go(i, instant) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    track.scrollTo({left: offset(i), behavior: instant || still.matches ? "instant" : "smooth"});
+  }
+  track.addEventListener("scroll", function () {
+    let near = 0;
+    slides.forEach(function (_, i) {
+      if (Math.abs(offset(i) - track.scrollLeft) < Math.abs(offset(near) - track.scrollLeft)) near = i;
+    });
+    mark(near);
+  }, {passive: true});
+  // One sideways trackpad swipe turns one slide, however long its momentum lasts.
+  let pushed = 0, turned = false, rest = 0;
+  track.addEventListener("wheel", function (e) {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    clearTimeout(rest);
+    rest = setTimeout(function () { pushed = 0; turned = false; }, 140);
+    pushed += e.deltaX;
+    if (turned || Math.abs(pushed) < 50) return;
+    turned = true;
+    go(active + (pushed > 0 ? 1 : -1));
+  }, {passive: false});
+  // The neighbours are inert, so a click on one lands on the track.
+  track.addEventListener("click", function (e) {
+    if (e.target !== track) return;
+    const r = slides[active].getBoundingClientRect();
+    if (e.clientX > r.right) go(active + 1);
+    else if (e.clientX < r.left) go(active - 1);
+  });
+  tabs.forEach(function (tab, i) { tab.addEventListener("click", function () { go(i); }); });
+  arrows[0].addEventListener("click", function () { go(active - 1); });
+  arrows[1].addEventListener("click", function () { go(active + 1); });
+  box.querySelector(".showcase-tabs").addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const next = Math.max(0, Math.min(slides.length - 1, active + (e.key === "ArrowRight" ? 1 : -1)));
+    go(next);
+    tabs[next].focus({preventScroll: true});
+  });
+  box.classList.add("ready");
+  mark(0);
+  if (document.fonts) document.fonts.ready.then(placePill);
+  let width = track.clientWidth;
+  new ResizeObserver(function () {
+    placePill();
+    if (track.clientWidth === width) return;
+    width = track.clientWidth;
+    go(active, true);
+  }).observe(track);
+});
+
+// Small carousel: an endless ring of cards that can be dragged. Only the front card is live.
+document.querySelectorAll("[data-flow]").forEach(function (box) {
+  const stage = box.querySelector(".fields");
+  const cards = Array.from(stage.children);
+  const ticks = Array.from(box.querySelectorAll(".flow-ticks button"));
+  const nav = box.querySelectorAll(".flow-nav > button");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const count = cards.length;
+  let at = 0, target = 0, frame = 0, drag = null, moved = false, front = -1;
+  function draw() {
+    const width = cards[0].offsetWidth;
+    const step = Math.min(width * 0.8, stage.clientWidth * 0.62);
+    cards.forEach(function (card, i) {
+      let d = (((i - at) % count) + count) % count;
+      if (d > count / 2) d -= count;
+      const far = Math.abs(d), side = Math.max(-1, Math.min(1, d));
+      const x = side * step + (d - side) * step * 0.62;
+      card.style.transform = "translateX(" + x + "px) translateZ(" + -170 * far + "px) rotateY(" + -34 * side + "deg)";
+      card.style.zIndex = String(100 - Math.round(far * 10));
+      card.style.setProperty("--dim", Math.min(0.75, far * 0.42).toFixed(3));
+      card.style.opacity = String(Math.max(0, Math.min(1, 2.8 - far)));
+      card.style.visibility = far > 2.79 ? "hidden" : "";
+    });
+    const now = ((Math.round(at) % count) + count) % count;
+    if (now === front) return;
+    front = now;
+    cards.forEach(function (card, i) {
+      const on = i === now;
+      card.classList.toggle("on", on);
+      card.setAttribute("aria-hidden", String(!on));
+      card.querySelectorAll("a").forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+      ticks[i].setAttribute("aria-pressed", String(on));
+    });
+  }
+  function run() {
+    frame = 0;
+    at += (target - at) * 0.13;
+    if (still.matches || Math.abs(target - at) < 0.001) at = target;
+    draw();
+    if (at !== target) frame = requestAnimationFrame(run);
+  }
+  function go(to) {
+    target = to;
+    if (!frame) frame = requestAnimationFrame(run);
+  }
+  function goCard(i) {
+    let d = (((i - target) % count) + count) % count;
+    if (d > count / 2) d -= count;
+    go(target + d);
+  }
+  stage.addEventListener("pointerdown", function (e) {
+    if (e.button) return;
+    moved = false;
+    drag = {id: e.pointerId, x: e.clientX, from: at, last: e.clientX, time: e.timeStamp, speed: 0};
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!moved && Math.abs(dx) < 7) return;
+    moved = true;
+    drag.speed = (e.clientX - drag.last) / Math.max(1, e.timeStamp - drag.time);
+    drag.last = e.clientX;
+    drag.time = e.timeStamp;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    at = target = drag.from - dx / (cards[0].offsetWidth * 0.8);
+    draw();
+  });
+  function drop(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const from = Math.round(drag.from), speed = drag.speed;
+    drag = null;
+    if (!moved) return;
+    let to = Math.round(at);
+    if (to === from && Math.abs(speed) > 0.35) to = from + (speed < 0 ? 1 : -1);
+    go(to);
+  }
+  window.addEventListener("pointerup", drop);
+  window.addEventListener("pointercancel", drop);
+  stage.addEventListener("dragstart", function (e) { e.preventDefault(); });
+  // Runs before the links: a drag opens nothing, and a side card only comes to the front.
+  stage.addEventListener("click", function (e) {
+    const card = e.target.closest(".field");
+    const side = card && cards.indexOf(card) !== front;
+    if (!moved && !side) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!moved) goCard(cards.indexOf(card));
+  }, true);
+  nav[0].addEventListener("click", function () { go(target - 1); });
+  nav[1].addEventListener("click", function () { go(target + 1); });
+  ticks.forEach(function (tick, i) { tick.addEventListener("click", function () { goCard(i); }); });
+  box.querySelector(".flow-nav").addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    go(target + (e.key === "ArrowRight" ? 1 : -1));
+  });
+  box.classList.add("flow-on");
+  draw();
+  new ResizeObserver(draw).observe(stage);
 });

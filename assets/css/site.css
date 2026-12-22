@@ -555,13 +555,28 @@ html.anim.page-enter .curtain i { transform: scaleY(1); transform-origin: bottom
 .live-shield { place-items: start end; padding: 14px; }
 
 /* 하는 일 분야 */
-.fields { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: 1fr; }
-@media (min-width: 700px) { .fields { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1100px) { .fields { grid-template-columns: repeat(6, 1fr); } .field { grid-column: span 2; } }
-.field { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: rgba(255, 255, 255, 0.015); display: flex; flex-direction: column; transition: border-color .35s; }
+/* 작은 캐러셀: 가운데 카드만 정면, 양옆은 비스듬히 뒤로 물러난다. 스크립트가 없으면 옆으로 미는 한 줄이 된다 */
+.fields { display: flex; gap: 16px; overflow-x: auto; }
+.field { flex: none; width: min(400px, 82vw); }
+.flow-nav { display: none; }
+.flow-on .fields { display: grid; justify-content: center; gap: 0; overflow: visible; perspective: 1500px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.flow-on .fields:active { cursor: grabbing; }
+.flow-on .field { grid-area: 1 / 1; will-change: transform; background: #0c1114; transition: border-color .35s, box-shadow .5s; }
+.flow-on .field::after { content: ""; position: absolute; inset: 0; background: var(--bg); opacity: var(--dim, 0); pointer-events: none; }
+.flow-on .field.on { border-color: rgba(69, 198, 214, 0.45); box-shadow: 0 40px 90px -30px #000, 0 0 90px -20px rgba(69, 198, 214, 0.28); }
+.flow-on .field img { -webkit-user-drag: none; }
+.flow-on { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); overflow-x: clip; }
+.flow-on .flow-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 34px; }
+.flow-nav > button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); font-size: 19px; transition: border-color .25s, color .25s; }
+.flow-nav > button:hover { border-color: var(--accent); color: var(--accent-2); }
+.flow-ticks { display: flex; }
+.flow-ticks button { padding: 18px 4px; }
+.flow-ticks i { display: block; width: 18px; height: 3px; border-radius: 3px; background: var(--line-2); transition: width .5s var(--ease), background .3s; }
+.flow-ticks button:hover i { background: var(--muted); }
+.flow-ticks [aria-pressed="true"] i { width: 46px; background: var(--accent); }
+.field { position: relative; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: rgba(255, 255, 255, 0.015); display: flex; flex-direction: column; transition: border-color .35s; }
 .field:hover { border-color: rgba(69, 198, 214, 0.35); }
 .field-media { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #0d1114; border-bottom: 1px solid var(--line); }
-.field:nth-child(n+4) .field-media { aspect-ratio: 16 / 7; }
 .field-media img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 0.9s var(--ease), filter .5s; filter: saturate(.9); }
 .field:hover .field-media img { transform: scale(1.045); filter: saturate(1.05); }
 .field-body { padding: clamp(20px, 2vw, 28px); display: grid; gap: 10px; align-content: start; flex: 1; }
@@ -611,7 +626,25 @@ html.live-full-open, html.live-full-open body { overflow: hidden; }
 html:lang(en) body {word-break:normal; overflow-wrap:anywhere}
 html:lang(en) .line-mask {padding-bottom:.17em; margin-bottom:-.17em}
 html:lang(en) .hero-title {max-width:none;font-size:clamp(34px,8vw,124px)}
-.spotlight {display:grid; grid-template-columns:minmax(0,.7fr) minmax(0,1.45fr); align-items:center; gap:5vw; padding-block:clamp(64px,8vw,140px); border-bottom:1px solid var(--line)}
+.spotlight {display:grid; grid-template-columns:minmax(0,.7fr) minmax(0,1.45fr); align-items:center; gap:clamp(28px,4vw,72px)}
+/* 큰 캐러셀: 한 장이 화면을 채우고 다음 장이 가장자리에 살짝 보인다 */
+.showcase {padding-block:clamp(56px,6vw,104px);border-bottom:1px solid var(--line);overflow:hidden}
+.showcase-nav {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(20px,2vw,30px)}
+.showcase-tabs {position:relative;display:flex;padding:5px;border:1px solid var(--line-2);border-radius:99px;background:var(--bg-2)}
+.showcase-tabs i {position:absolute;left:0;top:5px;bottom:5px;width:var(--w,0);transform:translateX(var(--x,0));border-radius:99px;background:var(--accent);transition:transform .6s var(--ease),width .6s var(--ease)}
+.showcase-tabs button {position:relative;padding:9px clamp(14px,1.8vw,26px);border-radius:99px;font-size:16px;font-weight:650;line-height:1.5;white-space:nowrap;color:var(--text-2);transition:color .3s}
+.showcase-tabs button:hover {color:var(--text)}
+.showcase-tabs button[aria-pressed=true] {color:#04191d}
+.showcase-arrows {display:flex;gap:10px}
+.showcase-arrows button {width:52px;height:52px;border:1px solid var(--line-2);border-radius:50%;font-size:22px;transition:border-color .25s,color .25s,opacity .25s}
+.showcase-arrows button:hover {border-color:var(--accent);color:var(--accent-2)}
+.showcase-arrows button:disabled {opacity:.3;pointer-events:none}
+.showcase-track {--slide:min(1420px,100vw - 2*var(--gutter));display:flex;gap:24px;padding-inline:calc((100vw - var(--slide))/2);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.showcase-track::-webkit-scrollbar {display:none}
+.showcase .spotlight {flex:none;width:var(--slide);scroll-snap-align:center;scroll-snap-stop:always;padding:clamp(28px,3.2vw,56px);border:1px solid var(--line-2);border-radius:28px;background:radial-gradient(90% 120% at 100% 0,#45c6d617,transparent 60%),#0a0e11;transition:opacity .6s var(--ease),transform .7s var(--ease)}
+.showcase.ready .spotlight:not(.on) {opacity:.32;transform:scale(.965);cursor:pointer}
+.office-autoled .screen-zoom {aspect-ratio:1920/1032;background:radial-gradient(70% 90% at 50% 45%,#164049,transparent 75%),#0a1013}
+.office-autoled .screen-zoom img {height:100%;object-fit:contain;padding:2.2%}
 .spot-head .h-1 {margin:20px 0; font-size:clamp(38px,4.65vw,76px)}
 .spot-head .text-link {margin-top:26px}
 .case-hero [data-deck] {margin-top:clamp(40px,6vw,92px)}
@@ -670,6 +703,13 @@ html:lang(en) .hero-title {max-width:none;font-size:clamp(34px,8vw,124px)}
   .nav-links a {font-size:13px;padding:8px 7px}
   .nav-links a[href$=".pdf"] {display:none}
   .brand {font-size:15px;gap:5px}
+  .showcase-track {gap:32px}
+  .showcase .spotlight {padding:0;border:0;border-radius:0;background:none;align-items:start;align-content:start}
+  .showcase-tabs {flex:1}
+  .showcase-tabs button {flex:auto;padding:9px 8px;font-size:15px}
+  .showcase-arrows {display:none}
+  .office-autoled .screen-zoom {aspect-ratio:auto}
+  .office-autoled .screen-zoom img {height:auto;padding:0}
   .office .deck-tabs {grid-template-columns:repeat(2,1fr)}
   .office .deck-tabs button {font-size:13px}
   .office figcaption {min-height:145px}
