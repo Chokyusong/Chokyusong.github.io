@@ -823,14 +823,30 @@ def case_page(i, p):
 
 # ---------------------------------------------------------------- 첫 화면
 
-def small(slug, name, alt="", extra=""):
-    """첫 페이지의 작은 자리에 쓰는 줄인 그림. tools/make_thumbs.py가 만든다."""
-    return img("home", f"{slug}-{name}", alt, "", extra=extra)
-
-
 def poster(clip):
     """저장소에 있는 그림이면 그것을 먼저 쓴다(영상이 늦어도 빈 칸이 되지 않게)."""
     return f"assets/img/print/{clip}.jpg" if os.path.exists(os.path.join(IMG, "print", f"{clip}.jpg")) else f"{CLIPS}{clip}.jpg"
+
+
+# 첫 화면 오른쪽 큰 화면에 차례로 켜지는 작업. (작업, 그림) 또는 (작업, 영상 이름)
+STAGE = [("motion", "waveField"), ("aios", "aios/01.webp"), ("astra", "astra/home-pc.webp"), ("cctv", "cctv/cover.webp"),
+         ("autoled", "autoled/ui-timeline.webp"), ("onicsoft-homepage", "onicsoft-homepage/cover-pc.webp")]
+
+
+def stage():
+    by = {p["slug"]: p for p in PROJECTS}
+    items = []
+    for i, (slug, src) in enumerate(STAGE):
+        media = f'data-img="assets/img/{src}"' if "/" in src else f'data-video="{CLIPS}{src}.mp4"'
+        items.append(f'<a href="work/{slug}.html" {media}{" class=on" if i == 0 else ""}>{e(by[slug]["title"])}<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>')
+    return f"""<div class="stage" data-stage data-hero-fade>
+    <div class="stage-rig">
+      <canvas class="stage-glow" width="96" height="54" aria-hidden="true"></canvas>
+      <div class="stage-screen"><img src="{poster(STAGE[0][1])}" width="1280" height="720" alt="" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+      <canvas class="stage-floor" width="640" height="360" aria-hidden="true"></canvas>
+    </div>
+    <div class="stage-names">{"".join(items)}</div>
+  </div>"""
 
 
 def home():
@@ -840,8 +856,8 @@ def home():
         thumb = ""
         if p.get("preview"):
             s, n = p["preview"]
-            thumb = f'<span class="work-thumb">{small(s, n)}</span>'
-            pvs.append(small(s, n, extra=f' data-pv-item="{p["slug"]}"'))
+            thumb = f'<span class="work-thumb">{img(s, n, "", rel)}</span>'
+            pvs.append(img(s, n, "", rel, extra=f' data-pv-item="{p["slug"]}"'))
         elif p.get("pv_video"):
             c = p["pv_video"]
             pvs.append(f'<video data-pv-item="{p["slug"]}" data-autoplay data-src="{CLIPS}{c}.mp4" poster="{poster(c)}" muted loop playsinline preload="none"></video>')
@@ -895,7 +911,7 @@ def home():
     cards = []
     for k, (key, name, ic, txt, pic, sls) in enumerate(CATS):
         if pic:
-            media = small(*pic)
+            media = img(pic[0], pic[1], "", rel)
         else:
             media = f'<img src="{poster("chromeText")}" alt="" width="1280" height="720" loading="lazy" decoding="async">'
         chips = "".join(f'<a href="work/{sl}.html">{e(short[sl])}</a>' for sl in sls)
@@ -919,6 +935,7 @@ def home():
     </div>
     <div class="hero-meta" data-hero-fade><div>ROLE<b>{e(ROLE)}</b></div><div>NOW<b>AutoLed 2.1.0 · 유료 고객 약 15명</b></div><div>FOCUS<b>AI 서비스 기획 · 업무 자동화 · 서버</b></div></div>
   </div>
+  {stage()}
   <div class="scroll-hint" aria-hidden="true">SCROLL</div>
 </section>
 

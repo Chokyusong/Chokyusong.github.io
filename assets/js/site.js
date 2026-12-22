@@ -137,7 +137,7 @@
       var d = o.getImageData(0, 0, cols, rows).data;
       mask = new Float32Array(cols * rows);
       // 휴대폰에서는 글자 위에 겹치므로 점 글자를 흐리게 둔다
-      var k0 = narrow ? 0.35 : 1;
+      var k0 = narrow ? 0.35 : (w >= 1100 && $("[data-stage]") ? 0 : 1);
       for (var i = 0; i < mask.length; i++) mask[i] = d[i * 4 + 3] / 255 * k0;
       if (!running) draw(performance.now());
     }
@@ -216,6 +216,126 @@
     if (reduce) draw(performance.now());
     else start();
     void auto;
+  }
+
+  /* ---------- 첫 화면 큰 화면: 만든 것이 LED 점으로 켜졌다가 또렷해진다 ---------- */
+  var stage = $("[data-stage]");
+  if (stage) ledStage(stage);
+
+  function ledStage(box) {
+    var names = $$(".stage-names a", box), rig = $(".stage-rig", box);
+    var cv = $(".stage-screen canvas", box), ctx = cv.getContext("2d");
+    var glow = $(".stage-glow", box).getContext("2d"), floor = $(".stage-floor", box).getContext("2d");
+    var W = 1600, H = 900, COLS = 128, ROWS = 72, CELL = W / COLS, HOLD = 4.6, WIPE = 1.7;
+    var media = [], cur = 0, prev = -1, since = 0, last = 0, seen = true, going = false, moving = false;
+    cv.width = W; cv.height = H;
+    var tiny = document.createElement("canvas"); tiny.width = COLS; tiny.height = ROWS;
+    var tc = tiny.getContext("2d");
+    var dots = document.createElement("canvas"); dots.width = W; dots.height = H;
+    var dc = dots.getContext("2d");
+    // 점 사이를 가리는 검은 판(구멍 128×72개)
+    var holes = document.createElement("canvas"); holes.width = W; holes.height = H;
+    var hc = holes.getContext("2d");
+    hc.fillStyle = "#020304"; hc.fillRect(0, 0, W, H);
+    hc.globalCompositeOperation = "destination-out"; hc.beginPath();
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var x = (c + 0.5) * CELL, y = (r + 0.5) * CELL; hc.moveTo(x + CELL * 0.4, y); hc.arc(x, y, CELL * 0.4, 0, 6.2832); }
+    hc.fill();
+
+    function load(i) {
+      if (media[i]) return media[i];
+      var a = names[i], src = a.getAttribute("data-video"), el;
+      var m = media[i] = { el: null, ok: false, bad: false, video: !!src };
+      if (src) {
+        el = document.createElement("video");
+        el.muted = true; el.loop = true; el.playsInline = true; el.preload = "auto";
+        el.addEventListener("loadeddata", function () { m.ok = true; if (i === cur) { moving = true; start(m); } });
+      } else {
+        el = new Image();
+        el.addEventListener("load", function () { m.ok = true; if (i === cur) paint(performance.now()); });
+      }
+      el.addEventListener("error", function () { m.bad = true; });
+      m.el = el; el.src = src || a.getAttribute("data-img");
+      return m;
+    }
+    function start(m) { if (reduce) return; var pr = m.el.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    // 16:9에 맞춰 왼쪽 위부터 채운다
+    function cover(g, m, w, h) {
+      var iw = m.el.videoWidth || m.el.naturalWidth, ih = m.el.videoHeight || m.el.naturalHeight, k = Math.max(w / iw, h / ih);
+      g.drawImage(m.el, 0, m.video ? (h - ih * k) / 2 : 0, iw * k, ih * k);
+    }
+    function paint(now) {
+      var m = media[cur];
+      if (!m || !m.ok) return;
+      var t = reduce ? 99 : (now - since) / 1000, p = Math.min(1, t / WIPE);
+      ctx.globalAlpha = 1;
+      if (p >= 1) cover(ctx, m, W, H);
+      else {
+        if (prev >= 0 && media[prev] && media[prev].ok) cover(ctx, media[prev], W, H);
+        else { ctx.fillStyle = "#020304"; ctx.fillRect(0, 0, W, H); }
+        // 앞쪽 띠는 굵은 점으로 켜지고, 뒤따라 원래 그림이 드러난다
+        var ease = 1 - Math.pow(1 - p, 2.2), head = ease * (W + 620), tail = head - 620;
+        cover(tc, m, COLS, ROWS);
+        dc.imageSmoothingEnabled = false; dc.globalAlpha = 1; dc.drawImage(tiny, 0, 0, W, H); dc.drawImage(holes, 0, 0);
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, Math.min(W, Math.floor(head / CELL) * CELL), H); ctx.clip(); ctx.drawImage(dots, 0, 0);
+        ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.35; ctx.drawImage(dots, 0, 0); ctx.restore();
+        if (tail > 0) for (var s = 0; s < 8; s++) {
+          var edge = tail - s * 40;
+          if (edge <= 0) break;
+          ctx.save(); ctx.globalAlpha = 0.34; ctx.beginPath(); ctx.rect(0, 0, edge, H); ctx.clip(); cover(ctx, m, W, H); ctx.restore();
+        }
+        if (tail > 320) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, tail - 320, H); ctx.clip(); cover(ctx, m, W, H); ctx.restore(); }
+        var hx = Math.floor(head / CELL) * CELL;
+        if (hx < W) { ctx.fillStyle = "#8fe3ec"; ctx.globalAlpha = 0.5; for (var q = 0; q < ROWS; q++) ctx.fillRect(hx + 2, q * CELL + 2, CELL - 5, CELL - 5); ctx.globalAlpha = 1; }
+      }
+      glow.drawImage(cv, 0, 0, 96, 54);
+      floor.drawImage(cv, 0, 0, 640, 360);
+      moving = p < 1 || m.video;
+    }
+    function go(i) {
+      prev = cur; cur = i; since = performance.now();
+      names.forEach(function (a, k) { a.classList.toggle("on", k === i); });
+      media.forEach(function (m, k) { if (m && m.video && m.ok) { if (k === i) start(m); else if (k !== prev) m.el.pause(); } });
+      moving = true;
+    }
+    function tick(now) {
+      if (!going) return;
+      requestAnimationFrame(tick);
+      if (now - last < 30) return;
+      last = now;
+      if (moving) paint(now);
+      if ((now - since) / 1000 > HOLD + WIPE) {
+        var next = cur;
+        for (var k = 1; k <= names.length; k++) { next = (cur + k) % names.length; if (!load(next).bad) break; }
+        if (next !== cur && media[next].ok) { go(next); load((next + 1) % names.length); }
+      }
+    }
+    function run() {
+      var on = seen && !document.hidden && !reduce;
+      if (on && !going) { going = true; since = Math.max(since, performance.now() - HOLD * 1000); requestAnimationFrame(tick); }
+      if (!on) { going = false; if (media[cur] && media[cur].video) media[cur].el.pause(); }
+      else if (media[cur] && media[cur].video && media[cur].ok) start(media[cur]);
+    }
+    function place() {
+      var title = $(".hero-title"), hero = box.parentElement;
+      if (!title || window.innerWidth < 1100) return;
+      var hr = hero.getBoundingClientRect(), tr = title.getBoundingClientRect();
+      var right = $$(".line-mask > span", title).reduce(function (m, s) { return Math.max(m, s.offsetWidth); }, 0) + tr.left;
+      box.style.setProperty("--stage-x", Math.round(right + 64) + "px");
+      var room = window.innerWidth * 1.07 - right - 64;
+      box.style.setProperty("--stage-y", Math.round(Math.max(104, tr.top - hr.top + tr.height * 0.45 - room * 9 / 32)) + "px");
+    }
+    if (fine && !reduce) box.parentElement.addEventListener("pointermove", function (e) {
+      rig.style.setProperty("--tilt-x", ((e.clientX / window.innerWidth - 0.5) * 5).toFixed(2) + "deg");
+      rig.style.setProperty("--tilt-y", ((0.5 - e.clientY / window.innerHeight) * 4).toFixed(2) + "deg");
+    }, { passive: true });
+    place();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    window.addEventListener("resize", place);
+    since = performance.now() - WIPE * 1000; moving = true;
+    load(0); if (!reduce) load(1);
+    onView(box, function (_, inView) { seen = inView; run(); }, { threshold: 0 });
+    document.addEventListener("visibilitychange", run);
+    run();
   }
 
   /* ---------- 글자 바꿔 끼우기 (기계 글자처럼 흩어졌다 맞춰짐) ---------- */

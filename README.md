@@ -6,7 +6,6 @@ GitHub Pages로 올린 개인 포트폴리오 사이트. 방문자에게는 빌�
 
 - `index.html` 첫 화면, `work/<slug>.html` 작업 상세, `-en.html` 영문판, `print.html` 인쇄판(검색 제외)
 - `assets/css/site.css`, `assets/js/site.js` 디자인과 움직임(GSAP, ScrollTrigger, Lenis)
-- `assets/img/home/` 첫 페이지의 작은 자리에 쓰는 줄인 그림(`tools/make_thumbs.py`가 만든다. 대표 그림을 바꾸면 다시 돌린다)
 - `assets/vendor/` 글꼴·아이콘·GSAP·Lenis. 외부 서버에서 받지 않고 여기 둔다. 아이콘을 새로 쓰면 `tools/make_icons.py`를 다시 돌린다
 - `assets/img/<slug>/` 작업별 실제 화면(webp), `assets/print/` 인쇄판용 작은 그림
 - `assets/cho-kyusong-portfolio.pdf` 인쇄판을 찍은 PDF
