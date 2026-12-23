@@ -65,25 +65,42 @@ ROLES = [
 ]
 
 
-def office(img, rel):
+# AutoLed screens for the first carousel: (file, label, caption).
+AUTOLED = [
+    ("timeline-blocks", "Timeline 편집기", "음원 파형 위에 장면, 조명, 카메라 블록을 놓는 Timeline 편집기. 자동 연출 만들기로 초안을 한 번에 깝니다."),
+    ("ui-overview", "관리센터 개요", "왼쪽 기본창은 준비 단계와 연결 상태, 오른쪽은 할 일과 장비별 연결 상태입니다."),
+    ("mgmt-mapping", "후원 연출 표", "후원 개수마다 어떤 칼럼, 장면, 연출 영상을 실행할지 정합니다. 예시 매핑 156개입니다."),
+    ("ui-watcher", "플랫폼 감시", "플랫폼마다 감시 상태를 보고, 연출 시점을 음악에 맞춥니다."),
+    ("ui-settings", "방송 규칙", "연출 끝 여유, 연출 최소 코인, 잠금(LOCK) 같은 방송 규칙을 정합니다."),
+    ("mgmt-mute", "음소거", "후원 연출 때 정해 둔 프로그램의 소리를 끄고, 끝나면 다시 켭니다."),
+    ("mgmt-profiles", "프로필", "매핑, OBS, 레졸룸, 음소거 설정을 한 묶음으로 바꿔 씁니다."),
+    ("mgmt-connect", "장비 연결", "OBS, 레졸룸, 와이와이캠, Companion 연결을 켜고 끕니다."),
+]
+
+
+def screens(img, rel, folder, items, prefix, group, note, eager=True):
     controls, slides = [], []
-    for i, (label, caption) in enumerate(pages, 1):
-        name = f"{i:02}"
-        controls.append(f'<button type="button" aria-controls="screen-{name}"><span>{name}</span>{label}</button>')
-        slides.append(f"""<figure id="screen-{name}">
-          <button type="button" data-lb="aios" data-cap="{escape(caption)}" data-cursor="크게"
-             data-full="{rel}assets/img/aios/{name}.webp" class="screen-zoom">
-             {img("aios", name, label, rel, lazy=i != 1)}<span aria-hidden="true">⤢</span>
+    for i, (name, label, caption) in enumerate(items, 1):
+        controls.append(f'<button type="button" aria-controls="{prefix}-{i:02}"><span>{i:02}</span>{label}</button>')
+        slides.append(f"""<figure id="{prefix}-{i:02}">
+          <button type="button" data-lb="{folder}" data-cap="{escape(caption)}" data-cursor="크게"
+             data-full="{rel}assets/img/{folder}/{name}.webp" class="screen-zoom">
+             {img(folder, name, label, rel, lazy=i != 1 or not eager)}<span aria-hidden="true">⤢</span>
           </button>
           <figcaption><b>{label}</b><p>{caption}</p></figcaption>
         </figure>""")
-    return f"""<div class="office" data-deck>
-      <div class="deck-tabs" aria-label="AIOS 화면 선택" role="group">{''.join(controls)}</div>
+    return f"""<div class="office office-{folder}" data-deck>
+      <div class="deck-tabs" aria-label="{group}" role="group">{''.join(controls)}</div>
       <div class="slides" aria-live="polite">{''.join(slides)}</div>
       <div class="deck-actions"><button type="button" aria-label="이전 사진">←</button>
       <span class="idx">01 / 08</span><button type="button" aria-label="다음 사진">→</button></div>
-      <p class="demo-note">실제 AIOS 앱 화면입니다. 프로젝트와 업무 내용은 예시입니다.</p>
+      <p class="demo-note">{note}</p>
     </div>"""
+
+
+def office(img, rel):
+    return screens(img, rel, "aios", [(f"{i:02}", *page) for i, page in enumerate(pages, 1)], "screen",
+                   "AIOS 화면 선택", "실제 AIOS 앱 화면입니다. 프로젝트와 업무 내용은 예시입니다.")
 
 
 def ecosystem():
@@ -102,16 +119,29 @@ def ecosystem():
     </div>"""
 
 
-def feature(i, img):
-    p = PROJECTS[i]
-    widget = ecosystem() if i else office(img, "")
-    return f"""<section class="spotlight wrap" id="{p['slug']}">
-      <div class="spot-head"><p class="idx">0{i + 1} / 02 · SELECTED WORK</p>
+def showcase(img, autoled):
+    """The large carousel at the top of the home page: AIOS, the ONIC ecosystem and AutoLed."""
+    shots = screens(img, "", "autoled", AUTOLED, "led", "AutoLed 화면 선택",
+                    "실제 AutoLed 앱 화면입니다. 방송과 후원 내용은 예시입니다.", eager=False)
+    items = [("aios", PROJECTS[0], office(img, "")), ("ecosystem", PROJECTS[1], ecosystem()),
+             ("led", autoled, shots)]
+    tabs, slides = [], []
+    for i, (key, p, widget) in enumerate(items, 1):
+        tabs.append(f'<button type="button" aria-controls="{key}" aria-pressed="{str(i == 1).lower()}">{p["title"]}</button>')
+        slides.append(f"""<article class="spotlight" id="{key}">
+      <div class="spot-head"><p class="idx">0{i} / 0{len(items)} · SELECTED WORK</p>
       <h2 class="h-1">{p['title']}</h2>
       <p class="lead">{p['short']}</p>
       <a class="text-link" href="work/{p['slug']}.html">상세 보기 ↗</a></div>
       {widget}
-    </section>"""
+    </article>""")
+    return f"""<section class="showcase" data-showcase aria-label="대표 작업">
+    <div class="wrap showcase-nav">
+      <div class="showcase-tabs" role="group" aria-label="대표 작업 고르기"><i aria-hidden="true"></i>{''.join(tabs)}</div>
+      <div class="showcase-arrows"><button type="button" aria-label="이전 작업">←</button><button type="button" aria-label="다음 작업">→</button></div>
+    </div>
+    <div class="showcase-track">{''.join(slides)}</div>
+</section>"""
 
 
 SESSION_IMAGE = "assets/img/aios/session-status.png"
