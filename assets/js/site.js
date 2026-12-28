@@ -255,6 +255,31 @@
     });
   });
 
+  /* ---------- 개발 활동: 칸에 올리거나 누르면 그날 커밋 수 ---------- */
+  $$("[data-activity]").forEach(function (box) {
+    var map = $(".activity-map", box), cells = $(".activity-cells", box), tip = $(".activity-tip", box), on = null;
+    var show = function (cell) {
+      if (cell === on) return;
+      if (on) on.classList.remove("on");
+      on = cell;
+      tip.classList.toggle("on", !!cell);
+      if (!cell) return;
+      cell.classList.add("on");
+      var d = cell.getAttribute("data-d").split("-").map(Number), n = +cell.getAttribute("data-n");
+      var day = new Date(d[0], d[1] - 1, d[2]).toLocaleDateString(english ? "en-US" : "ko-KR", { month: "long", day: "numeric", weekday: "short" });
+      tip.textContent = day + " · " + (english ? n + (n === 1 ? " commit" : " commits") : "커밋 " + n + "건");
+      var c = cell.getBoundingClientRect(), m = map.getBoundingClientRect();
+      var x = c.left - m.left + c.width / 2 - tip.offsetWidth / 2;
+      tip.style.left = Math.max(0, Math.min(x, m.width - tip.offsetWidth)) + "px";
+      tip.style.top = c.top - m.top - tip.offsetHeight - 8 + "px";
+    };
+    var pick = function (e) { show(e.target.closest("i")); };
+    cells.addEventListener("pointerover", pick);
+    cells.addEventListener("click", pick);
+    cells.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") show(null); });
+    document.addEventListener("pointerdown", function (e) { if (!cells.contains(e.target)) show(null); });
+  });
+
   /* ---------- 나타나기 ---------- */
   if (anim) {
     var revealIO = new IntersectionObserver(function (es) {
