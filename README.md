@@ -9,6 +9,7 @@ GitHub Pages로 올린 개인 포트폴리오 사이트. 방문자에게는 빌�
 - `assets/img/<slug>/` 작업별 실제 화면(webp), `assets/print/` 인쇄판용 작은 그림
 - `assets/cho-kyusong-portfolio.pdf` 인쇄판을 찍은 PDF
 - `works/astra/` ASTRA 움직이는 시안(상세 페이지 안에서 직접 조작)
+- `tools/activity.py` 첫 화면 "개발 활동" 그래프, `tools/activity.json` 날짜별 커밋 수(자동 갱신 없음, 기준일은 `asof`)
 - `tools/build.py` 글과 그림 목록(PROJECTS) → 페이지, `tools/build_print.py` 인쇄판, `tools/build_resume.py` 이력서(한글), `tools/resume_en.py` 영문 이력서 자료(같은 틀), `tools/make_pdf.py` PDF 세 개(포트폴리오·이력서·영문 이력서)
 
 ## 고치는 법
@@ -47,6 +48,7 @@ py -3 -m http.server 8792 --directory .
 - 직무 이름은 `build_resume.py`의 `RESUME["title"]` 한 곳에서 정하고 첫 화면·인쇄판이 따라 쓴다. 한글판 숫자·사실을 바꾸면 `resume_en.py`도 같이 고친다.
 - 검색엔진에 나오지 않게 한다(대표 2026-11-16). 모든 페이지에 `noindex, nofollow`(build.py `shell`, 인쇄판·이력서도 noindex), PDF는 `robots.txt`로 수집을 막는다. 사이트맵·검색 등록은 하지 않는다.
 - GitHub 링크(프로필·저장소)는 사이트·이력서·인쇄판 어디에도 넣지 않는다(대표 2026-11-16 "깃허브 링크는 빼"). 기술 이름으로 GitHub Actions 등을 적는 것은 괜찮다.
+- 개발 활동 그래프는 날짜별 커밋 합계만 쓴다. 저장소 이름과 커밋 내용은 `activity.json`에도 넣지 않는다.
 - 그만둔 작업은 "개발 중"으로 두지 않고 뺀다.
 
 © 2026 조규송. 그림과 글의 무단 재사용을 허용하지 않습니다.
