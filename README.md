@@ -9,7 +9,7 @@ GitHub Pages로 올린 개인 포트폴리오 사이트. 방문자에게는 빌�
 - `assets/img/<slug>/` 작업별 실제 화면(webp), `assets/print/` 인쇄판용 작은 그림
 - `assets/cho-kyusong-portfolio.pdf` 인쇄판을 찍은 PDF
 - `works/astra/` ASTRA 움직이는 시안(상세 페이지 안에서 직접 조작)
-- `tools/activity.py` 첫 화면 "개발 활동" 그래프, `tools/activity.json` 날짜별 커밋 수(자동 갱신 없음, 기준일은 `asof`)
+- `tools/activity.py` 첫 화면 "개발 활동" 그래프, `tools/activity.json` 날짜별 커밋 수. `.github/workflows/activity.yml`이 매일 00:23(한국 시간)쯤 `tools/update_activity.py`로 다시 세어 첫 화면을 고쳐 올린다(저장소 비밀값 `ACTIVITY_TOKEN` 필요)
 - `tools/build.py` 글과 그림 목록(PROJECTS) → 페이지, `tools/build_print.py` 인쇄판, `tools/build_resume.py` 이력서(한글), `tools/resume_en.py` 영문 이력서 자료(같은 틀), `tools/make_pdf.py` PDF 세 개(포트폴리오·이력서·영문 이력서)
 
 ## 고치는 법

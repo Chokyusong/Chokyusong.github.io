@@ -1,8 +1,13 @@
 """Regression checks on the static files that GitHub Pages publishes."""
+from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import unittest
+from unittest import mock
+
+import activity
+import update_activity
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -78,6 +83,30 @@ class Portfolio(unittest.TestCase):
             self.assertEqual(sessions.count("session-working"), 7)
             self.assertEqual(len(page.by_class("session-pet")), 1)
         self.assertTrue((ROOT / "assets/img/aios/buddy.webp").is_file())
+
+    def test_activity(self):
+        # 해가 바뀌고 1년이 넘어도 총계는 처음부터, 그래프는 최근 53주만 보인다
+        days = {(date(2026, 5, 4) + timedelta(i)).isoformat(): 1 for i in range(600)}
+        page, english = activity.render({"start": "2026-05-04", "asof": max(days), "days": days})
+        self.assertIn("600<small>", page)
+        self.assertIn("--weeks:53", page)
+        self.assertLessEqual(page.count("data-d="), 53 * 7)
+        self.assertGreater(page.count("data-d="), 52 * 7)
+        self.assertIn("As of December 24, 2027.", " ".join(english.values()))
+
+    def test_count_commits(self):
+        def commit(sha, when):
+            return {"sha": sha, "commit": {"author": {"date": when}}}
+        edge = [commit("a", "2026-12-27T15:00:00Z"), commit("b", "2026-12-28T14:59:59Z"),
+                commit("c", "2026-12-28T15:00:00Z")]
+        many = [commit(str(i), "2026-06-01T00:00:00Z") for i in range(150)]
+        repos = [{"full_name": n, "fork": n == "fork"} for n in ("one", "copy", "many", "fork", "empty")]
+        data = {"/user/repos": repos, "/repos/one/commits": edge, "/repos/copy/commits": edge[:1],
+                "/repos/many/commits": many, "/repos/empty/commits": []}
+        fake = lambda path, page, per_page, **_: data[path][(page - 1) * per_page:page * per_page]
+        with mock.patch.object(update_activity, "get", fake):
+            days = update_activity.count("2026-05-04", "2026-12-28")
+        self.assertEqual(days, {"2026-06-01": 150, "2026-12-28": 2})
 
 
 if __name__ == "__main__":
