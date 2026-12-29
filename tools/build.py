@@ -827,6 +827,8 @@ def case_page(i, p):
 # ---------------------------------------------------------------- 첫 화면
 
 def home():
+    graph, english = activity.render()
+    locale_en.TEXT.update(english)
     rel = ""
     rows, pvs = [], []
     for i, p in enumerate(PROJECTS):
@@ -932,7 +934,7 @@ def home():
     <div class="stat" data-reveal><span class="stat-num"><span data-count="3">3</span><small>분</small></span><span class="stat-label">5시간 걸리던 MCN 정산 · GPT와 Python으로 자동화</span></div>
   </div>
   <p class="stats-note">{ASOF} 기준. 테스트 수는 각 저장소 기록, 경력은 이력서 기준입니다.</p>
-  {activity.render()}
+  {graph}
 </section>
 
 <section class="section wrap" id="fields">

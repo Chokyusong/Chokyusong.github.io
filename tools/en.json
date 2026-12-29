@@ -921,20 +921,10 @@
   "다음 분류": "Next field",
   "개발 활동": "Development activity",
   "커밋": "commits",
-  "2026년 5월부터 166일 동안 남긴 기록": "Active on 166 days since May 2026",
-  "2026년 12월 28일 기준. 비공개 저장소를 포함한 내 GitHub 저장소의 커밋 수입니다.": "As of December 28, 2026. Commits across my GitHub repositories, including private ones.",
   "적음": "Less",
   "많음": "More",
   "월별 커밋 수": "Commits by month",
   "월": "Mon",
   "수": "Wed",
-  "금": "Fri",
-  "5월": "May",
-  "6월": "Jun",
-  "7월": "Jul",
-  "8월": "Aug",
-  "9월": "Sep",
-  "10월": "Oct",
-  "11월": "Nov",
-  "12월": "Dec"
+  "금": "Fri"
 }
