@@ -23,7 +23,7 @@ RESUME_EN = {
     "name": "Cho Kyusong",
     "name_en": "조규송",
     "title": "AI Builder · AI Service Planning · Workflow Automation",
-    "availability": "Open to full-time, contract or freelance work · on-site or remote · ONICSOFT continues as a side business",
+    "availability": "Open to full-time, contract or freelance work · on-site or remote · ONICSOFT scope after joining can be discussed under company policy",
     "contacts": [("Email", R.RESUME["contacts"][0][1], R.RESUME["contacts"][0][2]),
                  ("Portfolio", "chokyusong.github.io", "https://chokyusong.github.io/index-en.html"),
                  ("Company", "onicsoft.co.kr", "https://onicsoft.co.kr/")],

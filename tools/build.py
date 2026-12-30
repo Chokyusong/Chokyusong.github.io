@@ -26,6 +26,8 @@ KAKAO = "https://pf.kakao.com/_exgErX/chat"
 EMAIL = "joung2156@gmail.com"
 YOUTUBE = "https://www.youtube.com/@onicsoft-ai"
 PDF = "assets/cho-kyusong-portfolio.pdf"
+# 첫 화면 수치(유료 고객·테스트 수·경력)를 손으로 확인한 날. 이 수치들은 매일 다시 세지 않으므로
+# 이 값을 오늘 날짜로 바꾸지 않는다. 매일 자동으로 바뀌는 날짜는 개발 활동 그래프(activity.json asof)에만 쓴다.
 ASOF = "2026년 11월 19일"
 from build_resume import RESUME  # 직무 이름은 이력서와 한 곳에서 같이 쓴다
 ROLE = RESUME["title"]
@@ -449,7 +451,7 @@ PROJECTS = [
         "kind": "AI 에이전트 · 마케팅 자동화",
         "tags": "AI 에이전트 · 마케팅 자동화",
         "year": "2026.11",
-        "short": "특정 업체를 영상 맥락에 맞춰 알리는 유튜브 댓글 AI 에이전트",
+        "short": "영상 맥락을 분석해 맞춤 홍보 문안을 생성하는 AI 에이전트",
         "summary": "유튜브 영상을 고르면 AI가 영상 속 고민을 한 줄로 정리하고, 그 고민에 맞춰 특정 업체를 자연스럽게 알리는 댓글 초안을 씁니다. 사람이 읽고 [댓글 달기]를 한 번 누르면 고른 크롬 계정으로 입력, 게시, 확인까지 합니다.",
         "preview": ("viral-agent", "dashboard"),
         "meta": [("맡은 일", "기획 · 설계 · 개발 (1인, AI 코딩 도구)"), ("기간", "2026년 11월 16일 – 19일 (4일)"),
@@ -933,7 +935,7 @@ def home():
     <div class="stat" data-reveal><span class="stat-num"><span data-count="3700">3,700</span><small>+</small></span><span class="stat-label">소개한 작업의 자동 테스트</span></div>
     <div class="stat" data-reveal><span class="stat-num"><span data-count="3">3</span><small>분</small></span><span class="stat-label">5시간 걸리던 MCN 정산 · GPT와 Python으로 자동화</span></div>
   </div>
-  <p class="stats-note">{ASOF} 기준. 테스트 수는 각 저장소 기록, 경력은 이력서 기준입니다.</p>
+  <p class="stats-note">위 수치는 {ASOF} 확인 기준입니다. 테스트 수는 각 저장소 기록, 경력은 이력서 기준입니다. 아래 개발 활동 그래프의 커밋 수와 기준일은 매일 자동으로 다시 셉니다.</p>
   {graph}
 </section>
 
@@ -1015,7 +1017,7 @@ def home():
   <p class="idx" data-reveal>09 — 연락</p>
   <h2 class="contact-title" data-lines><span class="line-mask"><span>함께 일할 자리가</span></span><span class="line-mask"><span>있다면<span class="accent">.</span></span></span></h2>
   <div class="contact-grid">
-    <p class="lead" data-reveal>AI 서비스 기획, 업무 자동화(AX), PM·PO 자리에 관심이 있습니다. 기획한 것을 직접 만들어 확인해 볼 수 있다는 점이 제 강점입니다. 정규직, 계약직, 프리랜서 모두 가능하고 출근과 원격 모두 괜찮습니다. 입사하면 오닉소프트는 부업으로 운영합니다. 비공개 저장소의 자세한 내용은 면담에서 화면으로 보여 드릴 수 있습니다.</p>
+    <p class="lead" data-reveal>AI 서비스 기획, 업무 자동화(AX), PM·PO 자리에 관심이 있습니다. 기획한 것을 직접 만들어 확인해 볼 수 있다는 점이 제 강점입니다. 정규직, 계약직, 프리랜서 모두 가능하고 출근과 원격 모두 괜찮습니다. 입사 후 오닉소프트 운영 범위는 회사 기준에 맞춰 협의 가능합니다. 비공개 저장소의 자세한 내용은 면담에서 화면으로 보여 드릴 수 있습니다.</p>
     <div class="btn-row" data-reveal><a class="btn btn-primary" href="{KAKAO}" data-magnet><i class="ph ph-chat-circle-dots" aria-hidden="true"></i>카카오톡으로 연락</a><a class="btn btn-ghost" href="mailto:{EMAIL}" data-magnet><i class="ph ph-envelope-simple" aria-hidden="true"></i>{EMAIL}</a></div>
   </div>
   <div class="big-links" data-reveal style="margin-top:clamp(48px,6vw,80px)">

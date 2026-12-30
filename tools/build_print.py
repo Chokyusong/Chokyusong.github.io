@@ -234,7 +234,7 @@ h3 {{ font-size:10.5pt; margin-bottom:2.5mm; padding-bottom:1.5mm; border-bottom
     <div><b>3,700+</b><span>소개한 작업의 자동 테스트</span></div>
     <div><b>5시간 → 3분</b><span>MCN 정산 자동화 (GPT·Python)</span></div>
   </div>
-  <p class="asof">{B.ASOF} 기준. 테스트 수는 각 저장소 기록, 경력은 이력서 기준입니다.</p>
+  <p class="asof">위 수치는 {B.ASOF} 확인 기준입니다. 테스트 수는 각 저장소 기록, 경력은 이력서 기준입니다.</p>
   <div class="cols">
     <div><h3>연혁</h3><ol class="hist">
       <li><time>2020.10</time>방송 기술 회사 입사. 장비 세팅과 방송 디자인</li>
@@ -264,7 +264,7 @@ h3 {{ font-size:10.5pt; margin-bottom:2.5mm; padding-bottom:1.5mm; border-bottom
   <div class="contact">
     <div><span>웹 포트폴리오 · 이력서</span>chokyusong.github.io</div>
     <div><span>이메일</span>{e(B.EMAIL)}</div>
-    <div><span>근무 형태 · 모두 가능 · 오닉소프트는 부업</span>정규직·계약직·프리랜서 / 출근·원격</div>
+    <div><span>근무 형태 · 모두 가능 · 오닉소프트는 회사 기준에 맞춰 협의</span>정규직·계약직·프리랜서 / 출근·원격</div>
   </div>
 </div></section>
 <section class="toc"><div class="wrap"><h2>하는 일</h2><div class="fields">{fields}</div><h2>작업 {B.N}가지</h2><ol>{idx}</ol>

@@ -16,7 +16,7 @@ RESUME = {
     "name": "조규송",
     "name_en": "Cho Kyusong",
     "title": "AI Builder · AI 서비스 기획 · 업무 자동화",
-    "availability": "정규직 · 계약직 · 프리랜서 모두 가능 · 출근과 원격 모두 가능 · 입사하면 오닉소프트는 부업으로 운영",
+    "availability": "정규직 · 계약직 · 프리랜서 모두 가능 · 출근과 원격 모두 가능 · 입사 후 오닉소프트 운영 범위는 회사 기준에 맞춰 협의 가능",
     "contacts": [("이메일", "joung2156@gmail.com", "mailto:joung2156@gmail.com"),
                  ("포트폴리오", "chokyusong.github.io", "https://chokyusong.github.io/"),
                  ("회사", "onicsoft.co.kr", "https://onicsoft.co.kr/")],
