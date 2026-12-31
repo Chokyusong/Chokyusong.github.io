@@ -898,7 +898,11 @@ def home():
              "motion": "모션그래픽", "viral-agent": "바이럴 마케팅 에이전트"}
     cards = []
     for k, (key, name, ic, txt, pic, sls) in enumerate(CATS):
-        media = local_video(pic, "", rel) if isinstance(pic, str) else img(pic[0], pic[1], "", rel)
+        if isinstance(pic, str):
+            # 옆으로 물러난 카드는 정지 그림, 가운데 카드만 영상을 보인다
+            media = f'<img src="{rel}assets/video/{pic}.webp" alt="" loading="lazy" decoding="async">{local_video(pic, "", rel)}'
+        else:
+            media = img(pic[0], pic[1], "", rel)
         chips = "".join(f'<a href="work/{sl}.html">{e(short[sl])}</a>' for sl in sls)
         cards.append(f'<article class="field"><a class="field-media" href="#works" data-filter-go="{key}" data-cursor="보기" aria-label="{e(name)} 작업 모아 보기">{media}</a>'
                      f'<div class="field-body"><span class="idx">{k + 1:02d}</span><h3 class="h-3"><i class="ph {ic}" aria-hidden="true"></i>{e(name)}<small>{len(sls)}</small></h3><p>{e(txt)}</p>'
