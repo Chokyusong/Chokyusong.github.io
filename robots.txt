@@ -1,4 +1,6 @@
 User-agent: *
-# Pages carry a noindex meta tag, so they stay crawlable for that tag to be read.
-# PDFs cannot carry the tag, so crawling them is blocked.
-Disallow: /assets/*.pdf$
+# Portfolio pages are open to search. The print page and the client site copy carry noindex.
+# PDFs cannot carry that tag, so crawling them is blocked.
+Disallow: /*.pdf$
+
+Sitemap: https://chokyusong.github.io/sitemap.xml
