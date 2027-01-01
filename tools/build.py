@@ -528,8 +528,8 @@ CATS = [
     ("program", "프로그램", "ph-app-window", "설치해서 쓰는 Windows 프로그램과 도구입니다. 방송 자동화 제품 AutoLed는 직접 판매하고 업데이트까지 운영합니다.", ("autoled", "ui-timeline"), ["autoled", "viral-agent", "cctv", "pdf2obsidian"]),
     ("automation", "업무 자동화", "ph-briefcase", "회사에서 사람이 손으로 반복하던 일을 그 회사에 맞춘 프로그램으로 바꿉니다. MCN 재직 때 정산 자동화부터 시작해 주간 정산과 거래장부를 만들었습니다.", ("ledger", "cover"), ["mcn-automation", "enter-payroll", "ledger"]),
     ("server", "서버", "ph-hard-drives", "로그인과 이용 기간을 확인하는 서버, 24시간 수집 서버를 세우고 감시와 백업까지 맡습니다.", ("login-server", "dashboard"), ["login-server", "bighand"]),
-    ("web", "홈페이지", "ph-browser", "회사 사이트와 손님 홈페이지를 기획, 디자인, 개발하고 블로그와 구축 사례까지 운영합니다.", ("astra", "home-pc"), ["onicsoft-homepage", "astra"]),
-    ("motion", "모션그래픽", "ph-film-strip", "편집 프로그램 없이 코드로 홍보영상과 효과를 만듭니다. 효과 271종을 만들었습니다.", None, ["motion"]),
+    ("web", "홈페이지", "ph-browser", "회사 사이트와 손님 홈페이지를 기획, 디자인, 개발하고 블로그와 구축 사례까지 운영합니다.", "onicsoft-home", ["onicsoft-homepage", "astra"]),
+    ("motion", "모션그래픽", "ph-film-strip", "편집 프로그램 없이 코드로 홍보영상과 효과를 만듭니다. 효과 271종을 만들었습니다.", "ovra-one", ["motion"]),
 ]
 CAT_OF = {sl: c[0] for c in CATS for sl in c[5]}
 CAT_NAME = {c[0]: c[1] for c in CATS}
@@ -712,6 +712,13 @@ def b_hub(p, d, rel):
     return f'<section class="block">{block_head(d)}<div class="hub">{core}{nodes}</div></section>'
 
 
+def local_video(name, alt, rel):
+    """assets/video에 둔 영상. 화면에 보일 때만 불러와 소리 없이 되풀이한다."""
+    label = f'aria-label="{e(alt)}"' if alt else 'aria-hidden="true"'
+    return (f'<video data-autoplay data-src="{rel}assets/video/{name}.mp4" poster="{rel}assets/video/{name}.webp" '
+            f'muted loop playsinline preload="none" {label}></video>')
+
+
 def b_clips(p, d, rel):
     cs = "".join(
         f'<figure class="clip" data-reveal><video data-autoplay data-src="{CLIPS}{cid}.mp4" poster="{CLIPS}{cid}.jpg" muted loop playsinline preload="none" aria-label="{e(name)} 효과"></video>'
@@ -870,11 +877,11 @@ def home():
     stage_imgs = "".join(img("autoled", n, "AutoLed " + lab + " 화면. 예시 데이터", rel) for n, lab, *_ in show_steps)
     bars = "<i><b></b></i>" * len(show_steps)
 
-    reel_ids = [("chromeText", "크롬 글자", "3D"), ("fireBurst", "불꽃 폭발", "3D · Blender"), ("alertPop", "후원 알림", "방송 화면"),
-                ("glitchText", "글리치", "타이포"), ("audioCircle", "원형 이퀄라이저", "음악 연동")]
+    reel_ids = [("ovra-one", "OVRA ONE", "제품 광고 · 가상 제품"), ("onic-core", "ONIC CORE", "브랜드 오브젝트"),
+                ("bamgyeol", "밤결", "향수 광고 · 가상 제품"), ("tonight", "오늘밤", "방송 오프닝")]
     reel = "".join(
-        f'<figure class="reel-item"><video data-autoplay data-src="{CLIPS}{c}.mp4" poster="{CLIPS}{c}.jpg" muted loop playsinline preload="none" aria-label="{e(n)} 효과"></video>'
-        f'<figcaption>{e(n)}<span>{e(k)}</span></figcaption></figure>' for c, n, k in reel_ids)
+        f'<figure class="reel-item">{local_video(v, f"{n} 영상", rel)}'
+        f'<figcaption>{e(n)}<span>{e(k)}</span></figcaption></figure>' for v, n, k in reel_ids)
 
     marquee_words = ["AI 코딩 에이전트", "Windows 앱", "업무 자동화", "Claude Code", "홈페이지", "방송 자동화", "라이선스 서버", "Python", "After Effects", "서버 운영", "모션그래픽", "Photoshop", "자동 테스트", "OBS 연동"]
     mq = "".join(f"<span>{e(w)}</span>" for w in marquee_words) * 2
@@ -891,10 +898,11 @@ def home():
              "motion": "모션그래픽", "viral-agent": "바이럴 마케팅 에이전트"}
     cards = []
     for k, (key, name, ic, txt, pic, sls) in enumerate(CATS):
-        if pic:
-            media = img(pic[0], pic[1], "", rel)
+        if isinstance(pic, str):
+            # 옆으로 물러난 카드는 정지 그림, 가운데 카드만 영상을 보인다
+            media = f'<img src="{rel}assets/video/{pic}.webp" alt="" loading="lazy" decoding="async">{local_video(pic, "", rel)}'
         else:
-            media = f'<img src="{CLIPS}chromeText.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">'
+            media = img(pic[0], pic[1], "", rel)
         chips = "".join(f'<a href="work/{sl}.html">{e(short[sl])}</a>' for sl in sls)
         cards.append(f'<article class="field"><a class="field-media" href="#works" data-filter-go="{key}" data-cursor="보기" aria-label="{e(name)} 작업 모아 보기">{media}</a>'
                      f'<div class="field-body"><span class="idx">{k + 1:02d}</span><h3 class="h-3"><i class="ph {ic}" aria-hidden="true"></i>{e(name)}<small>{len(sls)}</small></h3><p>{e(txt)}</p>'
@@ -1007,7 +1015,7 @@ def home():
 <section class="section reel" data-reel id="motion">
   <div class="wrap section-head">
     <div><p class="idx" data-reveal>08 — 모션그래픽</p>{lines_html(["편집 프로그램 없이,", "코드로 만든 영상"], "h2", "h-1")}</div>
-    <p class="lead" data-reveal>AI 코딩 도구로 HTML, three.js, Blender를 다뤄 그리고 프레임마다 찍어 만든 효과입니다. 271종 가운데 일부를 옮겼습니다.</p>
+    <p class="lead" data-reveal>AI 코딩 도구로 HTML, three.js, Blender를 다뤄 그리고 프레임마다 찍어 만든 영상입니다.</p>
   </div>
   <div class="reel-track">{reel}</div>
   <div class="wrap reel-foot"><a class="text-link" href="work/motion.html">홍보영상과 효과 더 보기<i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>

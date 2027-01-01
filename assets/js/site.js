@@ -925,6 +925,11 @@ document.querySelectorAll("[data-flow]").forEach(function (box) {
       card.setAttribute("aria-hidden", String(!on));
       card.querySelectorAll("a").forEach(function (a) { a.tabIndex = on ? 0 : -1; });
       ticks[i].setAttribute("aria-pressed", String(on));
+      const video = card.querySelector("video");
+      if (!video || !video.getAttribute("src")) return;
+      if (!on) return video.pause();
+      video.currentTime = 0;
+      video.play().catch(function () {});
     });
   }
   function run() {
