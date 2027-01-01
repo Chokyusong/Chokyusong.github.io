@@ -956,7 +956,7 @@
   "활동지, 정답지, 포스터를 내려받는 수업 자료실.": "Lessons with worksheets, answer keys and posters.",
   "REAL SCALE — 조규송 포트폴리오": "REAL SCALE — Cho Kyusong",
   "다음 작업 · 15": "Next project · 15",
-  "· 소스 코드와 서버 설정은 공개하지 않습니다. 운영 대시보드의 방문 수는 예시입니다.": "· Source code and server settings are private. Visit counts in the dashboard are sample data.",
+  "· 소스 코드와 서버 설정은 공개하지 않습니다. 운영 대시보드의 방문과 검색 수치는 예시입니다.": "· Source code and server settings are private. Visit and search figures in the dashboard are sample data.",
   "3D 웹 서비스 · 직접 운영 중": "3D web service · Live",
   "직접 기획·개발·운영하는 3D 크기 비교 웹 서비스": "A 3D size comparison web service I planned, built and run",
   "웹 서비스 · 웹 · 3D · 자동 운영": "Web services · 3D · Automation",
@@ -966,9 +966,9 @@
   "웹 서비스 작업 모아 보기": "Show web services",
   "사람들이 들어와서 직접 쓰는 웹 서비스를 기획하고 만들어 운영합니다. 3D로 크기를 비교하는 REAL SCALE을 운영하고 있습니다.": "I plan, build and run web services people use directly. REAL SCALE, a 3D size comparison service, is live.",
   "운영 대시보드": "Operations dashboard",
-  "방문과 검색 현황을 한곳에서 보려고 직접 만든 관리자 화면입니다. 실제 운영 화면을 그대로 찍고 방문 수만 예시로 바꿨습니다.": "An admin dashboard I built to follow traffic and search in one place. These are the real screens in Korean, with sample visit counts.",
+  "방문과 검색 현황을 한곳에서 보려고 직접 만든 관리자 화면입니다. 화면은 실제 모습 그대로이고, 방문과 검색 수치는 예시입니다.": "An admin dashboard I built to follow traffic and search in one place. The screens are real and in Korean. Visit and search figures are sample data.",
   "방문 분석. 날짜별 조회와 방문, 나라별 방문을 봅니다. 방문 수는 예시.": "Traffic by day and country. Visit counts are sample data.",
-  "검색 실적. Google, 생성형 AI, 네이버, Bing의 노출과 클릭을 나눠 봅니다.": "Search impressions and clicks from Google, generative AI, Naver and Bing.",
+  "검색 실적. Google, 생성형 AI, 네이버, Bing의 노출과 클릭을 나눠 봅니다. 수치는 예시.": "Search impressions and clicks from Google, generative AI, Naver and Bing. Figures are sample data.",
   "유입과 흐름. 어디서 들어와 무엇을 눌렀는지 단계별로 봅니다. 방문 수는 예시.": "Where visitors come from and what they do next. Visit counts are sample data.",
-  "검색 진단. 페이지마다 200개 항목을 검사해 고칠 곳을 찾습니다.": "A 200-point search check for each page that shows what to fix."
+  "검색 진단. 페이지마다 200개 항목을 검사해 고칠 곳을 찾습니다. 노출과 클릭은 예시.": "A 200-point search check for each page that shows what to fix. Impressions and clicks are sample data."
 }
