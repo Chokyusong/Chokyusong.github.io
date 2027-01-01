@@ -9,6 +9,8 @@ import copy
 import html
 import os
 
+import search
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 e = html.escape
 
@@ -178,7 +180,7 @@ def render(r, base="", private=False):
     lang = f'<small>{L["language"]}: {e(r["language"])}</small>' if r.get("language") else ""
     built = "".join(f"<span>{e(t)}</span>" for t in r.get("built", []))
     avail = f'<p class="avail">{e(r["availability"])}</p>' if r.get("availability") else ""
-    robots = '<meta name="robots" content="noindex">'
+    robots = '<meta name="robots" content="noindex">' if private else search.links("resume.html", L["lang"] == "en")
     bar = "" if private else (f'<div class="bar"><a href="{base}index{"-en" if L["lang"] == "en" else ""}.html">{L["back"]}</a><span>'
                               f'<a class="alt" href="{base}{L["other_href"]}">{L["other"]}</a>'
                               f'<a class="dl" href="{base}{L["pdf_href"]}">{L["pdf"]}</a></span></div>')

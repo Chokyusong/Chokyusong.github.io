@@ -16,6 +16,7 @@ import re
 import activity
 import featured
 import locale_en
+import search
 
 from PIL import Image
 
@@ -599,7 +600,8 @@ def shell(title, desc, body, rel, og="assets/img/aios/01.webp", home=False, robo
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<meta name="robots" content="noindex, nofollow">{robots}<meta name="theme-color" content="#07090b">
+{robots}<meta name="theme-color" content="#07090b">
+{search.links(("" if home else "work/") + slug + ".html")}
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
@@ -1097,6 +1099,7 @@ def main():
     build_print.main(PROJECTS)
     import build_resume
     build_resume.main()
+    search.write_sitemap(ROOT, [*pages, "resume.html", "resume-en.html"])
     print("만든 페이지:", len(pages) + 3)
 
 

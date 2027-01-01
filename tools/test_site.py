@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 from urllib.parse import urlsplit, unquote
 import unittest
 from unittest import mock
@@ -32,8 +33,9 @@ class Portfolio(unittest.TestCase):
         for path in [*ROOT.glob("*.html"), *(ROOT / "work").glob("*.html")]:
             page = Page(path)
             with self.subTest(page=path.name):
-                self.assertTrue(any(a.get("name") == "robots" and "noindex" in a["content"]
-                                    for tag, a in page.elements if tag == "meta"))
+                blocked = any(a.get("name") == "robots" and "noindex" in a["content"]
+                              for tag, a in page.elements if tag == "meta")
+                self.assertEqual(blocked, path.name == "print.html")
                 for _, attrs in page.elements:
                     for key in ("src", "href", "poster", "data-full"):
                         value = attrs.get(key)
@@ -54,6 +56,23 @@ class Portfolio(unittest.TestCase):
                 self.assertEqual(pdf.read(5), b"%PDF-")
                 pdf.seek(-64, 2)
                 self.assertIn(b"%%EOF", pdf.read())
+
+    def test_search(self):
+        site = "https://chokyusong.github.io/"
+        urls = re.findall("<loc>(.*?)</loc>", (ROOT / "sitemap.xml").read_text(encoding="utf-8"))
+        public = [p.relative_to(ROOT).as_posix() for p in [*ROOT.glob("*.html"), *(ROOT / "work").glob("*.html")]
+                  if p.name != "print.html"]
+        self.assertEqual(sorted(urls), sorted(site + ("" if p == "index.html" else p) for p in public))
+        for name in public:
+            links = [a for tag, a in Page(name).elements if tag == "link"]
+            korean = name.replace("-en.html", ".html")
+            ko, en = site + ("" if korean == "index.html" else korean), site + korean.replace(".html", "-en.html")
+            with self.subTest(page=name):
+                self.assertEqual([a["href"] for a in links if a["rel"] == "canonical"], [en if name.endswith("-en.html") else ko])
+                self.assertEqual({a["hreflang"]: a["href"] for a in links if "hreflang" in a}, {"ko": ko, "en": en, "x-default": ko})
+        for path in (ROOT / "works").rglob("*.html"):
+            self.assertIn('content="noindex, nofollow"', path.read_text(encoding="utf-8"))
+        self.assertIn(f"Sitemap: {site}sitemap.xml", (ROOT / "robots.txt").read_text(encoding="utf-8"))
 
     def test_navigation(self):
         for lang, suffix, other in (("ko", "", "-en"), ("en", "-en", "")):

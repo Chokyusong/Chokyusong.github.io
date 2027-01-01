@@ -47,6 +47,8 @@ def render(source, filename):
             el.set("href", url.replace(".html", "-en.html"))
         elif url.endswith("portfolio.pdf") and el.text == "PDF":
             el.text = "PDF (KO)"
+    for link in root.xpath("//link[@rel='canonical']"):
+        link.set("href", root.xpath("//link[@rel='alternate'][@hreflang='en']/@href")[0])
     for title in root.xpath("//h1[@class='case-title']//span[not(*)]"):
         if title.text == "Websites":
             title.text = "Website"
