@@ -19,7 +19,7 @@ RESUME = {
     "name_en": "Cho Kyusong",
     "title": "AI Builder · AI 서비스 기획 · 업무 자동화",
     "availability": "협업 · 외주 문의 환영",
-    "contacts": [("이메일", "joung2156@gmail.com", "mailto:joung2156@gmail.com"),
+    "contacts": [("이메일", "chonicsoft@gmail.com", "mailto:chonicsoft@gmail.com"),
                  ("포트폴리오", "chokyusong.github.io", "https://chokyusong.github.io/"),
                  ("회사", "onicsoft.co.kr", "https://onicsoft.co.kr/")],
     "summary": [

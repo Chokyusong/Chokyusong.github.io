@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG = os.path.join(ROOT, "assets", "img")
 CLIPS = "https://chokyusong.github.io/motion-parts/clips/"
 KAKAO = "https://pf.kakao.com/_exgErX/chat"
-EMAIL = "joung2156@gmail.com"
+EMAIL = "chonicsoft@gmail.com"
 YOUTUBE = "https://www.youtube.com/@onicsoft-ai"
 PDF = "assets/cho-kyusong-portfolio.pdf"
 # 첫 화면 수치(유료 고객·테스트 수·경력)를 손으로 확인한 날. 이 수치들은 매일 다시 세지 않으므로
