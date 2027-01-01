@@ -1015,7 +1015,7 @@ def home():
 <section class="section reel" data-reel id="motion">
   <div class="wrap section-head">
     <div><p class="idx" data-reveal>08 — 모션그래픽</p>{lines_html(["편집 프로그램 없이,", "코드로 만든 영상"], "h2", "h-1")}</div>
-    <p class="lead" data-reveal>AI 코딩 도구로 HTML, three.js, Blender를 다뤄 그리고 프레임마다 찍어 만든 효과입니다. 271종 가운데 일부를 옮겼습니다.</p>
+    <p class="lead" data-reveal>AI 코딩 도구로 HTML, three.js, Blender를 다뤄 그리고 프레임마다 찍어 만든 영상입니다.</p>
   </div>
   <div class="reel-track">{reel}</div>
   <div class="wrap reel-foot"><a class="text-link" href="work/motion.html">홍보영상과 효과 더 보기<i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
