@@ -126,6 +126,36 @@ PROJECTS = [
         "links": [("제품 페이지", "https://onicsoft.co.kr/autoled.html")],
     },
     {
+        "slug": "real-scale",
+        "title": "REAL SCALE",
+        "lines": ["REAL", "SCALE"],
+        "kind": "3D 웹사이트 · 직접 운영 중",
+        "tags": "웹 · 3D · 자동 운영",
+        "year": "2026.12 —",
+        "short": "직접 기획·개발·운영하는 3D 크기 비교 박물관",
+        "summary": "공룡, 고래, 비행기, 행성을 같은 축척으로 나란히 놓고 크기를 비교하는 3D 박물관입니다. 누구나 무료로 들어와 둘러볼 수 있고, 세계 방문자를 위해 영어로 만들었습니다. 기획, 개발, 운영을 직접 맡고 있습니다.",
+        "preview": ("real-scale", "whale"),
+        "meta": [("맡은 일", "기획 · 디자인 · 개발 · 운영 (1인)"), ("시작", "2026년 12월"), ("들어간 기술", "TypeScript, three.js, Cloudflare, GitHub Actions"), ("규모", "사물 132가지 · 전시 13개 · 수업 13개")],
+        "cover": ("real-scale", "whale", "대왕고래와 시내버스를 나란히 놓은 전시. 고래 길이가 버스 2.26대와 같다고 보여 주는 화면"),
+        "story": [
+            ("크기 견주기", "크기를 숫자로 읽는 대신 눈으로 견주게 했습니다. 물건 두 개를 고르면 몇 개가 들어가는지 바로 보이고, 줄자를 당기거나 옆과 위에서 돌려 보거나 그 안을 걸어 다닐 수 있습니다."),
+            ("둘러볼 거리", "전시 말고도 달리기 시합, 크기 맞히기 게임, 양성자에서 우주까지 이어지는 긴 줄자가 있습니다. 교사가 바로 쓸 수 있는 활동지와 정답지도 무료로 나눕니다."),
+            ("운영", "미리 써 둔 전시를 검사하고 정한 시각에 여는 일까지 자동으로 돌아갑니다. 크기 숫자마다 출처를 붙이고, 출처가 그대로인지 차례로 다시 확인합니다."),
+        ],
+        "blocks": [
+            ("gallery", {"title": "사이트 화면", "text": "공개된 사이트를 그대로 찍었습니다. 아래 주소에서 직접 돌려 볼 수 있습니다.", "group": "real-scale", "items": [
+                ("trex", "티라노사우루스와 시내버스. 21cm 차이는 돋보기로 키워 보여 줍니다.", "w8"),
+                ("mobile", "휴대폰에서 본 같은 전시.", "w4", True),
+                ("race", "100m 달리기. 내 기록을 넣으면 티라노사우루스, 치타와 함께 달립니다.", "w6"),
+                ("scale", "양성자부터 관측 가능한 우주까지 한 줄자로 잇는 화면.", "w6"),
+                ("guess", "하루 다섯 문제씩 실제 크기를 맞히는 게임.", "w6"),
+                ("classroom", "활동지, 정답지, 포스터를 내려받는 수업 자료실.", "w6"),
+            ]}),
+        ],
+        "notice": "소스 코드와 서버 설정은 공개하지 않습니다.",
+        "links": [("realscale.org", "https://realscale.org/")],
+    },
+    {
         "slug": "astra",
         "title": "ASTRA 엔터테인먼트 홈페이지",
         "lines": ["ASTRA", "엔터테인먼트 홈페이지"],
@@ -448,8 +478,8 @@ PROJECTS = [
         "slug": "viral-agent",
         "title": "바이럴 마케팅 AI 에이전트",
         "lines": ["바이럴 마케팅", "AI 에이전트"],
-        "kind": "AI 에이전트 · 마케팅 자동화",
-        "tags": "AI 에이전트 · 마케팅 자동화",
+        "kind": "AI 에이전트 · 마케팅 자동화 · 과제로 만든 작업",
+        "tags": "AI 에이전트 · 마케팅 · 과제",
         "year": "2026.11",
         "short": "영상 맥락을 분석해 맞춤 홍보 문안을 생성하는 AI 에이전트",
         "summary": "유튜브 영상을 고르면 AI가 영상 속 고민을 한 줄로 정리하고, 그 고민에 맞춰 특정 업체를 자연스럽게 알리는 댓글 초안을 씁니다. 사람이 읽고 [댓글 달기]를 한 번 누르면 고른 크롬 계정으로 입력, 게시, 확인까지 합니다.",
@@ -528,7 +558,7 @@ CATS = [
     ("program", "프로그램", "ph-app-window", "설치해서 쓰는 Windows 프로그램과 도구입니다. 방송 자동화 제품 AutoLed는 직접 판매하고 업데이트까지 운영합니다.", ("autoled", "ui-timeline"), ["autoled", "viral-agent", "cctv", "pdf2obsidian"]),
     ("automation", "업무 자동화", "ph-briefcase", "회사에서 사람이 손으로 반복하던 일을 그 회사에 맞춘 프로그램으로 바꿉니다. MCN 재직 때 정산 자동화부터 시작해 주간 정산과 거래장부를 만들었습니다.", ("ledger", "cover"), ["mcn-automation", "enter-payroll", "ledger"]),
     ("server", "서버", "ph-hard-drives", "로그인과 이용 기간을 확인하는 서버, 24시간 수집 서버를 세우고 감시와 백업까지 맡습니다.", ("login-server", "dashboard"), ["login-server", "bighand"]),
-    ("web", "홈페이지", "ph-browser", "회사 사이트와 손님 홈페이지를 기획, 디자인, 개발하고 블로그와 구축 사례까지 운영합니다.", "onicsoft-home", ["onicsoft-homepage", "astra"]),
+    ("web", "홈페이지", "ph-browser", "회사 사이트와 손님 홈페이지를 기획, 디자인, 개발하고 블로그와 구축 사례까지 운영합니다.", "onicsoft-home", ["onicsoft-homepage", "real-scale", "astra"]),
     ("motion", "모션그래픽", "ph-film-strip", "편집 프로그램 없이 코드로 홍보영상과 효과를 만듭니다. 효과 271종을 만들었습니다.", "ovra-one", ["motion"]),
 ]
 CAT_OF = {sl: c[0] for c in CATS for sl in c[5]}
@@ -891,10 +921,10 @@ def home():
                ("2025.09", "오닉소프트 시작. 2025.11까지 MCN 회사와 겸직"), ("2025.10", "AutoLed 개발 시작"), ("2026.06", "PDF2Obsidian 공개"), ("2026.08", "로그인 서버 운영, AutoLed 정식 배포, 회사 홈페이지"),
                ("2026.09", "모션그래픽 작업실, 유튜브 채널 시작, 납품 업체 엑셀 장부 자동화"), ("2026.10", "후원 데이터 집계 서버, 엔터 정산, CCTV 관제, 거래장부 프로그램"),
                ("2026.11", "AutoLed 2.1.0, 엔터 회사 홈페이지 ASTRA 제작·공개, 바이럴 마케팅 AI 에이전트"),
-               ("2026.12", "AIOS와 ONIC 생태계로 AI 직원과 프로젝트 운영")]
+               ("2026.12", "AIOS와 ONIC 생태계로 AI 직원과 프로젝트 운영, 3D 크기 비교 박물관 REAL SCALE 공개")]
     by = {p["slug"]: p for p in PROJECTS}
     short = {"aios": "AIOS", "ecosystem": "ONIC 생태계", "autoled": "AutoLed", "cctv": "CCTV 관제", "bighand": "후원 집계 서버", "mcn-automation": "MCN 정산 자동화", "enter-payroll": "엔터 주간 정산", "ledger": "납품 거래장부",
-             "pdf2obsidian": "PDF2Obsidian", "onicsoft-homepage": "회사 홈페이지", "astra": "ASTRA 손님 홈페이지", "login-server": "로그인 서버",
+             "pdf2obsidian": "PDF2Obsidian", "onicsoft-homepage": "회사 홈페이지", "real-scale": "REAL SCALE", "astra": "ASTRA 손님 홈페이지", "login-server": "로그인 서버",
              "motion": "모션그래픽", "viral-agent": "바이럴 마케팅 에이전트"}
     cards = []
     for k, (key, name, ic, txt, pic, sls) in enumerate(CATS):
@@ -917,7 +947,7 @@ def home():
   <canvas class="hero-canvas" data-word="BUILD" aria-hidden="true"></canvas>
   <div class="wrap hero-in">
     <p class="eyebrow" data-hero-fade>AI BUILDER · 조규송</p>
-    <p class="hero-open" data-hero-fade><span class="live-dot" aria-hidden="true"></span>지원 가능 · 정규직 · 계약직 · 프리랜서 · 출근 · 원격</p>
+    <p class="hero-open" data-hero-fade><span class="live-dot" aria-hidden="true"></span>협업 · 외주 문의 환영</p>
     <h1 class="h-display hero-title" data-lines data-hero><span class="line-mask"><span>AI로 필요한 것을</span></span><span class="line-mask"><span>만들고, 팔고,</span></span><span class="line-mask"><span><em>직접 운영</em>합니다.</span></span></h1>
     <div class="hero-foot">
       <p class="lead" data-hero-fade>기획, 디자인, 개발, 배포, 운영까지 AI와 함께 맡는 AI&nbsp;Builder입니다. 방송 자동화 제품 AutoLed를 만들어 유료 고객 약 15명에게 팔고, 회사 업무를 줄이는 자동화 프로그램과 서버를 직접 만들고 운영합니다. 이 페이지에서 만든 것을 전부 직접 보고 눌러 볼 수 있습니다.</p>
@@ -1023,9 +1053,9 @@ def home():
 
 <section class="contact wrap" id="contact">
   <p class="idx" data-reveal>09 — 연락</p>
-  <h2 class="contact-title" data-lines><span class="line-mask"><span>함께 일할 자리가</span></span><span class="line-mask"><span>있다면<span class="accent">.</span></span></span></h2>
+  <h2 class="contact-title" data-lines><span class="line-mask"><span>함께 만들 일이</span></span><span class="line-mask"><span>있다면<span class="accent">.</span></span></span></h2>
   <div class="contact-grid">
-    <p class="lead" data-reveal>AI 서비스 기획, 업무 자동화(AX), PM·PO 자리에 관심이 있습니다. 기획한 것을 직접 만들어 확인해 볼 수 있다는 점이 제 강점입니다. 정규직, 계약직, 프리랜서 모두 가능하고 출근과 원격 모두 괜찮습니다. 입사 후 오닉소프트 운영 범위는 회사 기준에 맞춰 협의 가능합니다. 비공개 저장소의 자세한 내용은 면담에서 화면으로 보여 드릴 수 있습니다.</p>
+    <p class="lead" data-reveal>협업과 외주 문의를 받습니다. AI 서비스 기획, 업무 자동화(AX), 프로그램과 홈페이지 제작을 맡습니다. 기획한 것을 직접 만들어 확인해 볼 수 있다는 점이 제 강점입니다. 비공개 저장소의 자세한 내용은 미팅에서 화면으로 보여 드릴 수 있습니다.</p>
     <div class="btn-row" data-reveal><a class="btn btn-primary" href="{KAKAO}" data-magnet><i class="ph ph-chat-circle-dots" aria-hidden="true"></i>카카오톡으로 연락</a><a class="btn btn-ghost" href="mailto:{EMAIL}" data-magnet><i class="ph ph-envelope-simple" aria-hidden="true"></i>{EMAIL}</a></div>
   </div>
   <div class="big-links" data-reveal style="margin-top:clamp(48px,6vw,80px)">
