@@ -245,6 +245,7 @@ h3 {{ font-size:10.5pt; margin-bottom:2.5mm; padding-bottom:1.5mm; border-bottom
       <li><time>2026.09</time>모션그래픽 작업실, 유튜브 채널, 납품 업체 엑셀 장부 자동화</li>
       <li><time>2026.10</time>후원 데이터 집계 서버, 엔터 정산, CCTV 관제, 거래장부</li>
       <li><time>2026.11</time>AutoLed 2.1.0, ASTRA 홈페이지, 바이럴 마케팅 AI 에이전트</li>
+      <li><time>2026.12</time>AIOS · ONIC 생태계, 3D 크기 비교 박물관 REAL SCALE</li>
     </ol></div>
     <div class="stack"><h3>직접 다루는 도구 · 제품에 들어간 기술</h3>
       <div><b>직접 다룸</b>ChatGPT · Claude Code · Codex, Python(기초), Photoshop, After Effects, Excel</div>
@@ -264,7 +265,7 @@ h3 {{ font-size:10.5pt; margin-bottom:2.5mm; padding-bottom:1.5mm; border-bottom
   <div class="contact">
     <div><span>웹 포트폴리오 · 이력서</span>chokyusong.github.io</div>
     <div><span>이메일</span>{e(B.EMAIL)}</div>
-    <div><span>근무 형태 · 모두 가능 · 오닉소프트는 회사 기준에 맞춰 협의</span>정규직·계약직·프리랜서 / 출근·원격</div>
+    <div><span>문의</span>협업 · 외주 환영</div>
   </div>
 </div></section>
 <section class="toc"><div class="wrap"><h2>하는 일</h2><div class="fields">{fields}</div><h2>작업 {B.N}가지</h2><ol>{idx}</ol>
