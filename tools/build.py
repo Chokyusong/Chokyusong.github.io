@@ -129,10 +129,10 @@ PROJECTS = [
         "slug": "real-scale",
         "title": "REAL SCALE",
         "lines": ["REAL", "SCALE"],
-        "kind": "3D 웹사이트 · 직접 운영 중",
+        "kind": "3D 웹 서비스 · 직접 운영 중",
         "tags": "웹 · 3D · 자동 운영",
         "year": "2026.12 —",
-        "short": "직접 기획·개발·운영하는 3D 크기 비교 박물관",
+        "short": "직접 기획·개발·운영하는 3D 크기 비교 웹 서비스",
         "summary": "공룡, 고래, 비행기, 행성을 같은 축척으로 나란히 놓고 크기를 비교하는 3D 박물관입니다. 누구나 무료로 들어와 둘러볼 수 있고, 세계 방문자를 위해 영어로 만들었습니다. 기획, 개발, 운영을 직접 맡고 있습니다.",
         "preview": ("real-scale", "whale"),
         "meta": [("맡은 일", "기획 · 디자인 · 개발 · 운영 (1인)"), ("시작", "2026년 12월"), ("들어간 기술", "TypeScript, three.js, Cloudflare, GitHub Actions"), ("규모", "사물 132가지 · 전시 13개 · 수업 13개")],
@@ -151,8 +151,14 @@ PROJECTS = [
                 ("guess", "하루 다섯 문제씩 실제 크기를 맞히는 게임.", "w6"),
                 ("classroom", "활동지, 정답지, 포스터를 내려받는 수업 자료실.", "w6"),
             ]}),
+            ("gallery", {"title": "운영 대시보드", "text": "방문과 검색 현황을 한곳에서 보려고 직접 만든 관리자 화면입니다. 실제 운영 화면을 그대로 찍고 방문 수만 예시로 바꿨습니다.", "group": "real-scale-admin", "items": [
+                ("admin-visits", "방문 분석. 날짜별 조회와 방문, 나라별 방문을 봅니다. 방문 수는 예시.", "w6"),
+                ("admin-search", "검색 실적. Google, 생성형 AI, 네이버, Bing의 노출과 클릭을 나눠 봅니다.", "w6"),
+                ("admin-journeys", "유입과 흐름. 어디서 들어와 무엇을 눌렀는지 단계별로 봅니다. 방문 수는 예시.", "w6"),
+                ("admin-readiness", "검색 진단. 페이지마다 200개 항목을 검사해 고칠 곳을 찾습니다.", "w6"),
+            ]}),
         ],
-        "notice": "소스 코드와 서버 설정은 공개하지 않습니다.",
+        "notice": "소스 코드와 서버 설정은 공개하지 않습니다. 운영 대시보드의 방문 수는 예시입니다.",
         "links": [("realscale.org", "https://realscale.org/")],
     },
     {
@@ -558,7 +564,8 @@ CATS = [
     ("program", "프로그램", "ph-app-window", "설치해서 쓰는 Windows 프로그램과 도구입니다. 방송 자동화 제품 AutoLed는 직접 판매하고 업데이트까지 운영합니다.", ("autoled", "ui-timeline"), ["autoled", "viral-agent", "cctv", "pdf2obsidian"]),
     ("automation", "업무 자동화", "ph-briefcase", "회사에서 사람이 손으로 반복하던 일을 그 회사에 맞춘 프로그램으로 바꿉니다. MCN 재직 때 정산 자동화부터 시작해 주간 정산과 거래장부를 만들었습니다.", ("ledger", "cover"), ["mcn-automation", "enter-payroll", "ledger"]),
     ("server", "서버", "ph-hard-drives", "로그인과 이용 기간을 확인하는 서버, 24시간 수집 서버를 세우고 감시와 백업까지 맡습니다.", ("login-server", "dashboard"), ["login-server", "bighand"]),
-    ("web", "홈페이지", "ph-browser", "회사 사이트와 손님 홈페이지를 기획, 디자인, 개발하고 블로그와 구축 사례까지 운영합니다.", "onicsoft-home", ["onicsoft-homepage", "real-scale", "astra"]),
+    ("service", "웹 서비스", "ph-globe", "사람들이 들어와서 직접 쓰는 웹 서비스를 기획하고 만들어 운영합니다. 3D로 크기를 비교하는 REAL SCALE을 운영하고 있습니다.", ("real-scale", "whale"), ["real-scale"]),
+    ("web", "홈페이지", "ph-browser", "회사 사이트와 손님 홈페이지를 기획, 디자인, 개발하고 블로그와 구축 사례까지 운영합니다.", "onicsoft-home", ["onicsoft-homepage", "astra"]),
     ("motion", "모션그래픽", "ph-film-strip", "편집 프로그램 없이 코드로 홍보영상과 효과를 만듭니다. 효과 271종을 만들었습니다.", "ovra-one", ["motion"]),
 ]
 CAT_OF = {sl: c[0] for c in CATS for sl in c[5]}
@@ -921,7 +928,7 @@ def home():
                ("2025.09", "오닉소프트 시작. 2025.11까지 MCN 회사와 겸직"), ("2025.10", "AutoLed 개발 시작"), ("2026.06", "PDF2Obsidian 공개"), ("2026.08", "로그인 서버 운영, AutoLed 정식 배포, 회사 홈페이지"),
                ("2026.09", "모션그래픽 작업실, 유튜브 채널 시작, 납품 업체 엑셀 장부 자동화"), ("2026.10", "후원 데이터 집계 서버, 엔터 정산, CCTV 관제, 거래장부 프로그램"),
                ("2026.11", "AutoLed 2.1.0, 엔터 회사 홈페이지 ASTRA 제작·공개, 바이럴 마케팅 AI 에이전트"),
-               ("2026.12", "AIOS와 ONIC 생태계로 AI 직원과 프로젝트 운영, 3D 크기 비교 박물관 REAL SCALE 공개")]
+               ("2026.12", "AIOS와 ONIC 생태계로 AI 직원과 프로젝트 운영, 3D 크기 비교 웹 서비스 REAL SCALE 공개")]
     by = {p["slug"]: p for p in PROJECTS}
     short = {"aios": "AIOS", "ecosystem": "ONIC 생태계", "autoled": "AutoLed", "cctv": "CCTV 관제", "bighand": "후원 집계 서버", "mcn-automation": "MCN 정산 자동화", "enter-payroll": "엔터 주간 정산", "ledger": "납품 거래장부",
              "pdf2obsidian": "PDF2Obsidian", "onicsoft-homepage": "회사 홈페이지", "real-scale": "REAL SCALE", "astra": "ASTRA 손님 홈페이지", "login-server": "로그인 서버",
@@ -991,7 +998,7 @@ def home():
 <section class="section wrap" id="works">
   <div class="section-head">
     <div><p class="idx" data-reveal>03 — 모든 작업</p>{lines_html(["만든 것", f"{N}가지"], "h2", "h-1")}</div>
-    <p class="lead" data-reveal>AI 시스템, 프로그램, 업무 자동화, 서버, 홈페이지, 모션그래픽으로 나눠 정리했습니다. 줄을 누르면 화면, 영상, 직접 눌러 보는 데모를 모은 상세 페이지가 열립니다. 비공개 저장소는 핵심 로직 없이 무엇을 만들고 어떤 결과가 났는지만 소개합니다.</p>
+    <p class="lead" data-reveal>AI 시스템, 프로그램, 업무 자동화, 서버, 웹 서비스, 홈페이지, 모션그래픽으로 나눠 정리했습니다. 줄을 누르면 화면, 영상, 직접 눌러 보는 데모를 모은 상세 페이지가 열립니다. 비공개 저장소는 핵심 로직 없이 무엇을 만들고 어떤 결과가 났는지만 소개합니다.</p>
   </div>
   <div class="work-tabs" role="group" aria-label="분류 고르기" data-reveal>{work_tabs}</div>
   <div class="works" data-works>{"".join(rows)}</div>

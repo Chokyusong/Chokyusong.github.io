@@ -65,6 +65,9 @@ def images(p):
         picks = [("ui-timeline", p["cover"][2]), ("ui-overview", "관리센터 개요. 준비 단계와 장비별 연결 상태"), ("mgmt-mapping", "후원 연출 표. 후원 개수마다 실행할 칼럼과 장면. 예시 매핑"), ("ui-settings", "설정. 연출 끝 여유, 최소 코인, 잠금 같은 방송 규칙")]
     if slug == "onicsoft-homepage":
         picks = [("cover-pc", "홈페이지 첫 화면"), ("services-pc", "서비스 쪽"), ("autoled-pc", "제품 AutoLed 쪽"), ("blog-pc", "블로그")]
+    if slug == "real-scale":
+        keep = ("whale", "trex", "admin-visits", "admin-search")
+        picks = [x for x in picks if x[0] in keep]
     seen, out = set(), []
     for n, cap in picks:
         if n in seen or not os.path.exists(os.path.join(B.IMG, slug, n + ".webp")):
@@ -219,7 +222,7 @@ h3 {{ font-size:10.5pt; margin-bottom:2.5mm; padding-bottom:1.5mm; border-bottom
 .links {{ list-style:none; padding:2mm 0 0; margin:0; border-top:.5pt solid var(--line); color:var(--sub); font-size:8.5pt; }}
 .notice {{ color:var(--mute); font-size:8pt; margin:2mm 0 0; }}
 @media screen {{ body {{ background:#e9edf0; }} .cover,.toc,.proj {{ background:#fff; width:210mm; margin:8mm auto; padding:14mm; min-height:297mm; }} }}
-.toc li{{padding:0.75mm 0}}.toc li.cat{{padding:1.5mm 0 .5mm}}.toc .fields{{gap:2mm 6mm;margin-bottom:4mm}}.cover{{min-height:256mm}} .proj,.toc,.cover{{max-width:199mm;margin:auto}}.proj:nth-of-type(3){{font-size:8.3pt}}.proj:nth-of-type(3) .story p{{font-size:8.1pt;line-height:1.38}}.proj:nth-of-type(3) .story{{gap:3.2mm}}.proj:nth-of-type(3) .figs img{{aspect-ratio:2.35;object-fit:contain}}.proj:nth-of-type(3) .figs,.proj:nth-of-type(3) .pts,.proj:nth-of-type(3) .meta{{margin-bottom:2mm}}.cover,.toc{{font-size:9.7pt}}.proj:nth-of-type(1) .figs,.proj:nth-of-type(2) .figs{{margin-bottom:1.5mm}}.proj:nth-of-type(1) .story,.proj:nth-of-type(2) .story{{margin-bottom:2mm}} .wrap{{max-width:100%}}
+.toc li{{padding:0.55mm 0}}.toc li.cat{{padding:1.1mm 0 .4mm}}.toc .fields{{gap:1.4mm 6mm;margin-bottom:3mm}}.cover{{min-height:256mm}} .proj,.toc,.cover{{max-width:199mm;margin:auto}}.proj:nth-of-type(3){{font-size:8.3pt}}.proj:nth-of-type(3) .story p{{font-size:8.1pt;line-height:1.38}}.proj:nth-of-type(3) .story{{gap:3.2mm}}.proj:nth-of-type(3) .figs img{{aspect-ratio:2.35;object-fit:contain}}.proj:nth-of-type(3) .figs,.proj:nth-of-type(3) .pts,.proj:nth-of-type(3) .meta{{margin-bottom:2mm}}.cover,.toc{{font-size:9.7pt}}.proj:nth-of-type(1) .figs,.proj:nth-of-type(2) .figs{{margin-bottom:1.5mm}}.proj:nth-of-type(1) .story,.proj:nth-of-type(2) .story{{margin-bottom:2mm}} .wrap{{max-width:100%}}
 .figs.with-widget {{grid-template-columns: minmax(0,2.15fr) minmax(0,1fr);}}
 .figs.with-widget img {{aspect-ratio:auto;height:82mm;object-position:center;}}
 </style></head>
@@ -245,7 +248,7 @@ h3 {{ font-size:10.5pt; margin-bottom:2.5mm; padding-bottom:1.5mm; border-bottom
       <li><time>2026.09</time>모션그래픽 작업실, 유튜브 채널, 납품 업체 엑셀 장부 자동화</li>
       <li><time>2026.10</time>후원 데이터 집계 서버, 엔터 정산, CCTV 관제, 거래장부</li>
       <li><time>2026.11</time>AutoLed 2.1.0, ASTRA 홈페이지, 바이럴 마케팅 AI 에이전트</li>
-      <li><time>2026.12</time>AIOS · ONIC 생태계, 3D 크기 비교 박물관 REAL SCALE</li>
+      <li><time>2026.12</time>AIOS · ONIC 생태계, 3D 크기 비교 웹 서비스 REAL SCALE</li>
     </ol></div>
     <div class="stack"><h3>직접 다루는 도구 · 제품에 들어간 기술</h3>
       <div><b>직접 다룸</b>ChatGPT · Claude Code · Codex, Python(기초), Photoshop, After Effects, Excel</div>

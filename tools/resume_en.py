@@ -139,7 +139,7 @@ RESUME_EN = {
                         "Code and automated tests are public.", "work/pdf2obsidian-en.html"),
                        ("AI content planning", "A one-source multi-use system that adapts one piece of content to blog, YouTube, Naver and social formats; SEO; thumbnails and ad creatives with AI image tools (2026.09 –)", None),
                        ("Websites", "Planned, built and run the ONICSOFT website; 22 industry samples; the 8-page ASTRA entertainment company website with a client-editable admin, now live (2026.08 –)", "work/onicsoft-homepage-en.html"),
-                       ("REAL SCALE", "A 3D size comparison museum I planned, built and run: 132 objects shown at one scale, in English (2026.12 –)", "work/real-scale-en.html"),
+                       ("REAL SCALE", "A 3D size comparison web service I planned, built and run: 132 objects shown at one scale, in English (2026.12 –)", "work/real-scale-en.html"),
                        ("Motion graphics", "271 effects made with code and Blender through AI coding tools; AutoLed promo videos and broadcast alerts (2026.09 –)", "work/motion-en.html")],
     "education": None,
     "tools": ["ChatGPT · Claude Code · Codex", "Python (basic)", "Photoshop", "After Effects", "Excel"],
