@@ -128,14 +128,17 @@ class Portfolio(unittest.TestCase):
         many = [commit(str(i), "2026-06-01T00:00:00Z") for i in range(150)]
         repos = [{"id": n, "full_name": n, "fork": n == "fork"} for n in ("one", "copy", "many", "fork", "empty")]
         data = {"/user/repos": repos, "/repos/one/commits": edge, "/repos/copy/commits": edge[:2],
-                "/repos/many/commits": many, "/repos/empty/commits": []}
-        fake = lambda path, page, per_page, **_: data[path][(page - 1) * per_page:page * per_page]
+                "/repos/many/commits": many, "/repos/empty/commits": [],
+                "/repos/one/branches": [{"name": "work"}], "/repos/copy/branches": [{"name": "main"}]}
+        work = edge[:2] + [commit("w", "2026-12-20T00:00:00Z")]  # 기본 브랜치와 겹치는 커밋은 한 번만 센다
+        fake = lambda path, page, per_page, sha=None, **_: (work if sha else data[path])[(page - 1) * per_page:page * per_page]
         with mock.patch.object(update_activity, "get", fake), \
-                mock.patch.object(board, "repo_ids", lambda: {"one": "x", "many": "x"}):
+                mock.patch.object(board, "repo_ids", lambda: {"one": "x", "many": "x"}), \
+                mock.patch.object(board, "BRANCHES", {"one": "work", "copy": "work"}):
             days, earlier, projects = update_activity.count("2026-05-04", "2026-12-28")
-        self.assertEqual(days, {"2026-06-01": 150, "2026-12-28": 2})
+        self.assertEqual(days, {"2026-06-01": 150, "2026-12-20": 1, "2026-12-28": 2})
         self.assertEqual(earlier, 1)
-        self.assertEqual(projects, {"x": {"commits": 153, "recent": 2, "first": "2026-05", "last": "2026-12"}})
+        self.assertEqual(projects, {"x": {"commits": 154, "recent": 3, "first": "2026-05", "last": "2026-12"}})
 
 
 if __name__ == "__main__":
