@@ -8,6 +8,7 @@ import unittest
 from unittest import mock
 
 import activity
+import board
 import update_activity
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -106,26 +107,35 @@ class Portfolio(unittest.TestCase):
     def test_activity(self):
         # 해가 바뀌고 1년이 넘어도 총계는 처음부터, 그래프는 최근 53주만 보인다
         days = {(date(2026, 5, 4) + timedelta(i)).isoformat(): 1 for i in range(600)}
-        page, english = activity.render({"start": "2026-05-04", "asof": max(days), "days": days})
-        self.assertIn("600<small>", page)
+        quiet = {"commits": 3, "recent": 0, "first": "2026-05", "last": "2026-06"}
+        board_data = {board.key(ids): dict(quiet) for ids, *_ in board.ITEMS}
+        board_data[board.key(board.ITEMS[0][0])] = {"commits": 9, "recent": 4, "first": "2026-05", "last": "2027-12"}
+        page, english = activity.render({"start": "2026-05-04", "asof": max(days), "days": days,
+                                         "earlier": 5, "board": board_data})
+        self.assertIn("605<small>", page)
         self.assertIn("--weeks:53", page)
-        self.assertLessEqual(page.count("data-d="), 53 * 7)
-        self.assertGreater(page.count("data-d="), 52 * 7)
+        self.assertLessEqual(page.count("data-d="), 2 * 53 * 7)  # 첫 화면과 현황판에 하나씩
+        self.assertGreater(page.count("data-d="), 2 * 52 * 7)
+        self.assertIn("진행 중<em>1</em>", page)
+        self.assertIn(f"이전 작업<em>{len(board.ITEMS) - 1}</em>", page)
         self.assertIn("As of December 24, 2027.", " ".join(english.values()))
 
     def test_count_commits(self):
         def commit(sha, when):
             return {"sha": sha, "commit": {"author": {"date": when}}}
-        edge = [commit("a", "2026-12-27T15:00:00Z"), commit("b", "2026-12-28T14:59:59Z"),
+        edge = [commit("old", "2026-05-03T14:59:59Z"), commit("a", "2026-12-27T15:00:00Z"), commit("b", "2026-12-28T14:59:59Z"),
                 commit("c", "2026-12-28T15:00:00Z")]
         many = [commit(str(i), "2026-06-01T00:00:00Z") for i in range(150)]
-        repos = [{"full_name": n, "fork": n == "fork"} for n in ("one", "copy", "many", "fork", "empty")]
-        data = {"/user/repos": repos, "/repos/one/commits": edge, "/repos/copy/commits": edge[:1],
+        repos = [{"id": n, "full_name": n, "fork": n == "fork"} for n in ("one", "copy", "many", "fork", "empty")]
+        data = {"/user/repos": repos, "/repos/one/commits": edge, "/repos/copy/commits": edge[:2],
                 "/repos/many/commits": many, "/repos/empty/commits": []}
         fake = lambda path, page, per_page, **_: data[path][(page - 1) * per_page:page * per_page]
-        with mock.patch.object(update_activity, "get", fake):
-            days = update_activity.count("2026-05-04", "2026-12-28")
+        with mock.patch.object(update_activity, "get", fake), \
+                mock.patch.object(board, "repo_ids", lambda: {"one": "x", "many": "x"}):
+            days, earlier, projects = update_activity.count("2026-05-04", "2026-12-28")
         self.assertEqual(days, {"2026-06-01": 150, "2026-12-28": 2})
+        self.assertEqual(earlier, 1)
+        self.assertEqual(projects, {"x": {"commits": 153, "recent": 2, "first": "2026-05", "last": "2026-12"}})
 
 
 if __name__ == "__main__":

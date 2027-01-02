@@ -9,7 +9,8 @@ GitHub Pages로 올린 개인 포트폴리오 사이트. 방문자에게는 빌�
 - `assets/img/<slug>/` 작업별 실제 화면(webp), `assets/print/` 인쇄판용 작은 그림
 - `assets/cho-kyusong-portfolio.pdf` 인쇄판을 찍은 PDF
 - `works/astra/` ASTRA 움직이는 시안(상세 페이지 안에서 직접 조작)
-- `tools/activity.py` 첫 화면 "개발 활동" 그래프, `tools/activity.json` 날짜별 커밋 수. `.github/workflows/activity.yml`이 매일 00:23(한국 시간)쯤 `tools/update_activity.py`로 다시 세어 첫 화면을 고쳐 올린다(저장소 비밀값 `ACTIVITY_TOKEN`이 없으면 건너뛴다). 손으로 갱신할 때는 로그인된 `gh`로 `tools/update_activity.py --recent`를 돌리고 빌드한다
+- `tools/activity.py` 첫 화면 "개발 활동" 그래프, `tools/activity.json` 날짜별 커밋 수. `.github/workflows/activity.yml`이 매일 00:23(한국 시간)쯤 `tools/update_activity.py`로 다시 세어 첫 화면(그래프와 현황판)을 고쳐 올린다(저장소 비밀값 `ACTIVITY_TOKEN`이 없으면 건너뛴다). 손으로 갱신할 때는 로그인된 `gh`로 `tools/update_activity.py --recent`를 돌리고 빌드한다(현황판의 프로젝트별 커밋 수는 이때 바뀌지 않는다)
+- `tools/board.py` 첫 화면 "개발 현황판" 창. 보여 줄 프로젝트의 이름, 기술 스택, 공개·운영 중 표시는 여기서 손으로 고친다. 새 저장소는 저절로 나타나지 않는다
 - `tools/build.py` 글과 그림 목록(PROJECTS) → 페이지, `tools/build_print.py` 인쇄판, `tools/build_resume.py` 이력서(한글), `tools/resume_en.py` 영문 이력서 자료(같은 틀), `tools/make_pdf.py` PDF 세 개(포트폴리오·이력서·영문 이력서)
 
 ## 고치는 법
@@ -49,6 +50,7 @@ py -3 -m http.server 8792 --directory .
 - 첫 화면·작업 상세·이력서와 영어판은 검색에 연다(대표 2027-01-01). 대표 주소와 한국어·영어 짝은 사이트맵은 `tools/search.py`가 만든다. 인쇄판(`print.html`)과 손님 홈페이지 사본(`works/`)은 noindex, PDF는 `robots.txt`로 막아 둔다.
 - GitHub 링크(프로필·저장소)는 사이트·이력서·인쇄판 어디에도 넣지 않는다(대표 2026-11-16 "깃허브 링크는 빼"). 기술 이름으로 GitHub Actions 등을 적는 것은 괜찮다.
 - 개발 활동 그래프는 날짜별 커밋 합계만 쓴다. 저장소 이름과 커밋 내용은 `activity.json`에도 넣지 않는다.
+- 개발 현황판의 비공개 저장소는 이름 대신 하는 일로 적고, 파일에는 GitHub 저장소 번호만 쓴다. 실제 저장소·제품 이름을 쓰지 않는다.
 - 그만둔 작업은 "개발 중"으로 두지 않고 뺀다.
 
 © 2026 조규송. 그림과 글의 무단 재사용을 허용하지 않습니다.
