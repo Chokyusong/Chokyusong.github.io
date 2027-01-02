@@ -68,7 +68,11 @@ def count(start, asof):
     for repo in list(pages("/user/repos", affiliation="owner")):
         if repo["fork"]:
             continue
-        for c in pages(f"/repos/{repo['full_name']}/commits", author=OWNER):
+        path, extra = f"/repos/{repo['full_name']}", board.BRANCHES.get(repo["id"])
+        commits = list(pages(path + "/commits", author=OWNER))
+        if extra and any(b["name"] == extra for b in pages(path + "/branches")):
+            commits += pages(path + "/commits", author=OWNER, sha=extra)
+        for c in commits:
             if c["sha"] in seen:
                 continue
             seen.add(c["sha"])

@@ -27,6 +27,7 @@ ITEMS = [
     ((1331354773,), "로그인 · 라이선스 서버", "Login and license server", "F HTML · Jinja|B Python · FastAPI|D SQLite|I Nginx · systemd", RUNNING),
     ((1510462442,), "마트 전단 자동 제작 프로그램", "Automatic supermarket flyer maker", "F React · TypeScript|B Python · FastAPI|D SQLite"),
     ((1447263836,), "엔터테인먼트 회사 홈페이지", "Entertainment company website", "F Next.js · React · TypeScript|B Cloudflare Workers|D D1 · R2|I Cloudflare", RUNNING),
+    ((1515112326,), "영상 보정 · 검수 편집기", "Video retouching and review editor", "F TypeScript · Tauri|B Rust"),
     ((1480898752,), "방송 카메라 효과 프로그램", "Camera effects for live streams", "F Electron · JavaScript"),
     ((1069559540,), "방송 자동화 프로그램", "Broadcast automation app", "F CustomTkinter|B Python|I GitHub Actions · Inno Setup", RUNNING),
     ((1339526380,), "방송 통합 관제 프로그램", "Live stream monitoring app", "F CustomTkinter|B Python|D SQLite|I Linux · systemd"),
@@ -37,6 +38,8 @@ ITEMS = [
     ((1444625855,), "납품 거래장부 프로그램", "Delivery ledger app", "F HTML · JavaScript|B Python · Excel 연동|D SQLite|I Inno Setup"),
     ((1279821133,), "PDF 문서 변환 프로그램", "PDF document converter", "F PySide6|B Python|I GitHub Actions", PUBLIC),
 ]
+# 작업이 기본 브랜치에 합쳐지지 않는 저장소는 이 브랜치의 커밋도 센다(브랜치가 없어지면 건너뛴다)
+BRANCHES = {1515112326: "work"}
 KO_EN = {"자체 엔진": "Custom engine", "Excel 연동": "Excel"}
 
 
