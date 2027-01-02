@@ -18,6 +18,7 @@ import urllib.request
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
+import board
 from activity import PATH
 
 OWNER = "Chokyusong"
@@ -58,20 +59,30 @@ def pages(path, **params):
 
 
 def count(start, asof):
-    """start부터 asof까지(한국 날짜) 날짜별 커밋 수. 여러 저장소에 있는 같은 커밋은 한 번만 센다."""
-    seen, days = set(), Counter()
+    """(start부터 asof까지 한국 날짜별 커밋 수, start보다 앞선 커밋 수, 현황판 프로젝트별 합계).
+
+    여러 저장소에 있는 같은 커밋은 한 번만 센다.
+    """
+    seen, days, earlier = set(), Counter(), 0
+    keys, projects = board.repo_ids(), {}
     for repo in list(pages("/user/repos", affiliation="owner")):
         if repo["fork"]:
             continue
-        for c in pages(f"/repos/{repo['full_name']}/commits", author=OWNER, since=f"{start}T00:00:00+09:00"):
+        for c in pages(f"/repos/{repo['full_name']}/commits", author=OWNER):
             if c["sha"] in seen:
                 continue
             seen.add(c["sha"])
             when = datetime.fromisoformat(c["commit"]["author"]["date"].replace("Z", "+00:00"))
             day = when.astimezone(KST).date().isoformat()
-            if start <= day <= asof:
+            if day > asof:
+                continue
+            if repo["id"] in keys:
+                projects.setdefault(keys[repo["id"]], Counter())[day] += 1
+            if day < start:
+                earlier += 1
+            else:
                 days[day] += 1
-    return dict(sorted(days.items()))
+    return dict(sorted(days.items())), earlier, {k: board.summarize(d, asof) for k, d in projects.items()}
 
 
 def search(page, start, asof):
@@ -114,13 +125,15 @@ def main():
         since = (date.fromisoformat(asof) - timedelta(13)).isoformat()
         since = max(old["start"], min(since, old["asof"]))  # 며칠 쉬었으면 그날부터 이어서 센다
         days = {d: n for d, n in old["days"].items() if d < since} | count_recent(since, asof)
+        earlier, projects = old["earlier"], {}  # 현황판의 프로젝트별 수는 전체를 셀 때만 바뀐다
     else:
-        days = count(old["start"], asof)
+        days, earlier, projects = count(old["start"], asof)
     before, after = sum(old["days"].values()), sum(days.values())
     print(f"{asof} 기준 {after:,}건 (이전 {before:,}건)")
     if after < before * 0.9:
         sys.exit("커밋 수가 10% 넘게 줄었습니다. 토큰이 모든 저장소를 읽을 수 있는지 확인해 주세요. 사이트는 바꾸지 않았습니다.")
-    PATH.write_text(json.dumps({"asof": asof, "start": old["start"], "days": days}, indent=1) + "\n", encoding="utf-8")
+    PATH.write_text(json.dumps({"asof": asof, "start": old["start"], "earlier": earlier,
+                                "board": old["board"] | projects, "days": days}, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

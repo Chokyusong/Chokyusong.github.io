@@ -26,7 +26,7 @@
   /* ---------- 부드러운 스크롤 ---------- */
   var lenis = null;
   if (anim && window.Lenis) {
-    lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1, prevent: function (n) { return n.closest && n.closest(".lb, .reel-track"); } });
+    lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1, prevent: function (n) { return n.closest && n.closest(".lb, .board, .reel-track"); } });
     lenis.on("scroll", ST.update);
     G.ticker.add(function (t) { lenis.raf(t * 1000); });
     G.ticker.lagSmoothing(0);
@@ -619,6 +619,22 @@
       $(".lb-x", lb).focus();
     });
   });
+
+  /* ---------- 개발 현황판 창 ---------- */
+  var board = $("#board");
+  if (board && board.showModal) {
+    $("[data-board-open]").addEventListener("click", function () {
+      board.showModal();
+      board.scrollTop = 0;
+      document.body.classList.add("lb-open");
+      if (lenis) lenis.stop();
+    });
+    $("[data-board-close]", board).addEventListener("click", function () { board.close(); });
+    board.addEventListener("close", function () {
+      document.body.classList.remove("lb-open");
+      if (lenis) lenis.start();
+    });
+  }
 
   /* ---------- 유튜브: 누를 때만 불러오기 ---------- */
   $$("[data-yt]").forEach(function (box) {
